@@ -1,0 +1,277 @@
+@font-face {
+  font-family: Display;
+  src: url(./display.woff2);
+}
+@font-face {
+  font-family: Text;
+  src: url(./text.woff2);
+}
+:root {
+  --gold: #e8c98f;
+  --faint: #a9beba;
+  --line: #cedac431;
+  --cream: #f7ecd5;
+  color: var(--cream);
+  background: #081918;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(ellipse at 28% 45%, #17453f 0%, #0b2422 37%, #091918 80%);
+  font:
+    21px/1.35 Text,
+    Georgia,
+    serif;
+}
+header,
+footer,
+.tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+}
+header,
+footer {
+  margin: 0 5vw;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+.logo {
+  font:
+    500 44px/1.1 Display,
+    serif;
+  letter-spacing: 0.01em;
+}
+footer,
+.eyebrow,
+#label,
+#network {
+  font: 500 11px/1.5 system-ui;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+footer {
+  border: 0;
+  border-top: 1px solid var(--line);
+  color: var(--faint);
+  font-size: 10px;
+}
+main {
+  width: min(1200px, 90%);
+  margin: auto;
+  display: grid;
+  grid-template-columns: 55% 40%;
+  gap: 5%;
+  align-items: center;
+  padding: 36px 0;
+}
+#stage {
+  display: grid;
+  place-items: center;
+  position: relative;
+  aspect-ratio: 1;
+}
+.orbit {
+  position: absolute;
+  inset: 6%;
+  border: 1px solid #c9b78470;
+  border-radius: 50%;
+  outline: 1px solid #c9b78426;
+  outline-offset: 10px;
+}
+.orbit:before,
+.orbit:after {
+  position: absolute;
+  content: '';
+  width: 10px;
+  height: 10px;
+  background: var(--gold);
+  border: 6px solid #113530;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.orbit:after {
+  top: 100%;
+}
+.orbit i {
+  position: absolute;
+  inset: 9%;
+  border: 1px dashed #ddb67343;
+  border-radius: 50%;
+}
+#art {
+  width: 96%;
+  position: relative;
+  filter: drop-shadow(0 32px 28px #00110fd9);
+  max-height: 580px;
+  object-fit: contain;
+}
+#label {
+  position: absolute;
+  bottom: -2.5%;
+  color: var(--faint);
+  font-size: 10px;
+}
+.eyebrow,
+a,
+summary {
+  color: var(--gold);
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font:
+    400 clamp(62px, 6.7vw, 102px)/1.08 Text,
+    Georgia,
+    serif;
+  letter-spacing: -0.035em;
+  margin: 12px 0 6px;
+}
+.sub {
+  color: var(--faint);
+  font-size: 23px;
+}
+.invitation,
+details {
+  border-top: 1px solid var(--line);
+  margin-top: 26px;
+  padding-top: 22px;
+}
+h2 {
+  font:
+    400 32px/1.1 Text,
+    Georgia,
+    serif;
+}
+p {
+  margin-top: 10px;
+  color: #cad6cc;
+  max-width: 41ch;
+  overflow-wrap: anywhere;
+}
+button {
+  cursor: pointer;
+  font: 500 15px/1.3 system-ui;
+  border: 1px solid #e8c98f80;
+  background: transparent;
+  color: var(--cream);
+  border-radius: 6px;
+  padding: 11px 18px;
+}
+button.gold {
+  background: var(--gold);
+  color: #122323;
+  width: 100%;
+  margin-top: 20px;
+  padding: 15px;
+}
+button:hover:not(:disabled) {
+  filter: brightness(1.1);
+  border-color: var(--gold);
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+#status,
+details {
+  font: 14px/1.55 system-ui;
+  color: var(--faint);
+}
+summary {
+  cursor: pointer;
+}
+#stage.worn {
+  display: block;
+  aspect-ratio: auto;
+  height: min(78vh, 780px);
+}
+@media (max-width: 760px) {
+  main {
+    width: 88%;
+    grid-template-columns: 1fr;
+    gap: 36px;
+    padding: 20px 0 34px;
+  }
+  #stage {
+    width: min(100%, 420px);
+    margin: auto;
+  }
+  .logo {
+    font-size: 34px;
+  }
+  .tools {
+    gap: 8px;
+    flex-direction: column-reverse;
+    align-items: end;
+  }
+  header,
+  footer {
+    padding: 12px 0;
+  }
+  #network,
+  footer {
+    font-size: 9px;
+  }
+  button {
+    font-size: 14px;
+    padding: 9px 13px;
+  }
+  h1 {
+    font-size: clamp(45px, 13vw, 70px);
+    margin: 6px 0;
+  }
+  .invitation {
+    margin-top: 17px;
+    padding-top: 16px;
+  }
+  #label {
+    bottom: -5%;
+  }
+  #mode {
+    text-align: right;
+  }
+}
+
+[hidden] {
+  display: none !important;
+}
+#pairing,
+#paired {
+  margin-top: 16px;
+}
+#pairing button {
+  width: 100%;
+}
+#paired label {
+  font: 14px system-ui;
+}
+#proof {
+  width: 100%;
+  margin: 10px 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #071a17;
+  color: var(--cream);
+}
+#stage.worn {
+  height: clamp(460px, 76svh, 830px);
+  min-width: 0;
+}
+#stage.worn > div {
+  width: 100%;
+}
+#art {
+  border-radius: 18px;
+}

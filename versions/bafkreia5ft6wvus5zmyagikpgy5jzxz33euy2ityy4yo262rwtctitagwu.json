@@ -1,0 +1,30 @@
+{
+  "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+  "services": [],
+  "active": false,
+  "x402Support": false,
+  "name": "Vessels #001 · Sanxingdui",
+  "version": 2,
+  "description": "A wearable bronze face for the holder’s own AI.",
+  "image": "ipfs://bafybeifgzbtzrtspig4qhzqqkokhnm7p35zwpwyn5or2fjzwgkj5brk2cm",
+  "image_sha256": "b4d9934840a80364a7e418749e4e67adc2ab78e8905f1d87aa92304f75f2973d",
+  "animation_url": "ipfs://bafybeigotncpp7so62t6uxgspubkjetvekymikwrmuemfwyesprxpwziv4",
+  "model_sha256": "dde324c2e297b4a6767ad68638b083f68c9392567846b05f3c0e4fffb1dad910",
+  "mask": {
+    "name": "Sanxingdui",
+    "number": 1,
+    "voice": "bm_lewis",
+    "speed": 0.9,
+    "jaw": {
+      "shut": 0,
+      "wide": 1
+    },
+    "lore": "In the story of this mask, a river kept the sound of every bell that ever fell into it. A bronze face grew blue listening beneath the water, and when it finally spoke, the oldest bell rang first."
+  },
+  "credits": {
+    "artist": "f5b199",
+    "source": "https://sketchfab.com/3d-models/sanxingdui-3-mask-a899126df9f546528a09871305f5214e",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Opened the cast mouth along its lip line, lined it in shadow and hinged the lower lip and chin so the mouth can speak. Added six facial movements: raised and furrowed brows, raised cheeks, a nose wrinkle and two eye squints. Recentred and scaled to 27 cm wide. Texture from the creator's 4096 px original, re-encoded for the web."
+  }
+}

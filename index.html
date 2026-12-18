@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Vessels</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./collection.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="logo">Vessels</div>
+      <div class="tools"><span id="network">Ethereum</span><button id="wallet">Connect wallet</button></div>
+    </header>
+    <main>
+      <section id="stage" aria-label="Mask">
+        <div class="orbit" aria-hidden="true"><i></i></div>
+        <img id="art" alt="" />
+        <span id="label"></span>
+      </section>
+      <section class="description">
+        <div class="eyebrow" id="eyebrow">Vessels</div>
+        <h1 id="name">…</h1>
+        <div class="sub">One of a kind &nbsp; · &nbsp; Free to mint, network fee only</div>
+        <div class="invitation">
+          <h2 id="title"></h2>
+          <p id="detail"></p>
+          <button id="action" class="gold" hidden></button>
+          <div id="proofbox" hidden>
+            <label for="proof">Your pairing proof</label>
+            <input id="proof" readonly />
+            <button id="copy">Copy</button>
+          </div>
+          <p id="status" role="status" aria-live="polite"></p>
+        </div>
+        <nav id="masks" aria-label="Other masks" hidden></nav>
+        <div id="download" class="download"></div>
+        <details>
+          <summary>Mask details &amp; credits</summary>
+          <p id="identity"></p>
+          <p>Model by <a id="source" rel="noreferrer" target="_blank"></a> · <a id="license" rel="noreferrer" target="_blank">licence</a>. <span id="changes"></span></p>
+        </details>
+      </section>
+    </main>
+  </body>
+</html>
