@@ -63,18 +63,38 @@ async function versionMeta(id) {
   return (await fetch('./versions/' + key + '.json')).json()
 }
 
-// --- wallet
+// --- wallet: any browser wallet. Wallets announce themselves (EIP-6963); with more than one the
+// visitor picks, and the page remembers the pick. Older wallets that only set window.ethereum still work.
+const WALLET = 'vessels-wallet', wallets = []
+window.addEventListener('eip6963:announceProvider', (e) => { if (!wallets.some((w) => w.info.uuid === e.detail.info.uuid)) wallets.push(e.detail) })
+window.dispatchEvent(new Event('eip6963:requestProvider'))
+const remembered = () => wallets.find((w) => w.info.rdns === localStorage.getItem(WALLET))?.provider
+  || (wallets.length <= 1 ? wallets[0]?.provider || window.ethereum : null)
+function pickWallet() {
+  const known = remembered()
+  if (known) return known
+  if (!wallets.length) throw Error('Open this page in a browser with an Ethereum wallet.')
+  say('Choose your wallet.')
+  return new Promise((ok) => $('walletpick').replaceChildren(...wallets.map((w) => {
+    const b = document.createElement('button')
+    b.append(Object.assign(document.createElement('img'), { src: w.info.icon, alt: '' }), w.info.name)
+    b.onclick = () => { localStorage.setItem(WALLET, w.info.rdns); $('walletpick').hidden = true; say(''); ok(w.provider) }
+    $('walletpick').hidden = false
+    return b
+  })))
+}
+let eth
 async function connect() {
   if (cfg.local) {
     account = cfg.accounts[Math.min(Number(params().get('wallet') || 0), cfg.accounts.length - 1)]
   } else {
-    if (!window.ethereum) throw Error('Open this page in a browser with an Ethereum wallet.')
-    wallet = new BrowserProvider(window.ethereum, undefined, { cacheTimeout: -1 })
+    eth = await pickWallet()
+    wallet = new BrowserProvider(eth, undefined, { cacheTimeout: -1 })
     account = getAddress((await wallet.send('eth_requestAccounts', []))[0])
     if (Number((await wallet.getNetwork()).chainId) !== cfg.chainId)
       await wallet.send('wallet_switchEthereumChain', [{ chainId: '0x' + cfg.chainId.toString(16) }])
     reader = wallet
-    for (const e of ['accountsChanged', 'chainChanged']) window.ethereum.on?.(e, () => location.reload())
+    for (const e of ['accountsChanged', 'chainChanged']) eth.on?.(e, () => location.reload())
   }
   $('wallet').textContent = short(account) + ' · Disconnect'
   $('wallet').title = 'Disconnect ' + account
@@ -82,6 +102,7 @@ async function connect() {
 }
 async function disconnect() {
   if (!cfg.local) await wallet?.send('wallet_revokePermissions', [{ eth_accounts: {} }]).catch(() => {})
+  localStorage.removeItem(WALLET) // the next Connect may pick another wallet
   location.reload()
 }
 
@@ -153,9 +174,12 @@ function download() {
   const os = /mac/.test(p) ? 'mac' : /win/.test(p) ? 'windows' : /linux|x11/.test(p) ? 'linux' : null
   const name = { mac: 'Mac', windows: 'Windows', linux: 'Linux' }[os]
   const url = os && cfg.downloads?.[os]
-  $('download').replaceChildren(url
-    ? Object.assign(document.createElement('a'), { href: url, textContent: `Get Vessels for ${name}` })
-    : document.createTextNode(`Vessels for ${name || 'your computer'} is coming soon.`))
+  // Not yet signed by Apple, so macOS asks once; the AppImage needs to be marked runnable once.
+  const first = { mac: 'First time: open it, then System Settings → Privacy & Security → Open Anyway.',
+    linux: 'First time: right-click it → Properties → Allow executing as program, then open it.' }[os]
+  $('download').replaceChildren(...(url
+    ? [Object.assign(document.createElement('a'), { href: url, textContent: `Get Vessels for ${name}` }), Object.assign(document.createElement('small'), { textContent: first })]
+    : [document.createTextNode(`Vessels for ${name || 'your computer'} is coming soon.`)]))
 }
 
 async function init() {
@@ -173,8 +197,9 @@ async function init() {
   download()
   await show(shown)
   // A wallet that already trusts this page connects without a click (eth_accounts never prompts).
-  if (!cfg.local && window.ethereum) {
-    const trusted = await window.ethereum.request({ method: 'eth_accounts' }).catch(() => [])
+  const known = !cfg.local && remembered()
+  if (known) {
+    const trusted = await known.request({ method: 'eth_accounts' }).catch(() => [])
     if (trusted?.length) await run(connect)
   }
 }

@@ -886,5 +886,9 @@
     }
   ],
   "rpc": "https://ethereum-rpc.publicnode.com/",
-  "local": false
+  "local": false,
+  "downloads": {
+    "mac": "https://github.com/StephGlansberg/vessels/releases/latest/download/Vessels-mac.dmg",
+    "linux": "https://github.com/StephGlansberg/vessels/releases/latest/download/Vessels-linux-x86_64.AppImage"
+  }
 }
