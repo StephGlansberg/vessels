@@ -180,6 +180,7 @@ function download() {
   const link = (href, text) => Object.assign(document.createElement('a'), { href, textContent: text })
   const first = {
     mac: ['First time: open it, then System Settings → Privacy & Security → Open Anyway.'],
+    windows: ['Not yet signed, so the first time Windows warns you: More info → Run anyway.'],
     linux: ['For Ubuntu, Debian, Mint and Pop!_OS: open it with your software installer. ',
       ...(cfg.downloads?.linuxOther ? ['Other Linux: ', link(cfg.downloads.linuxOther, 'AppImage'), '.'] : [])],
   }[os] || []
