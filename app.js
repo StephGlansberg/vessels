@@ -1,8 +1,9 @@
 // The Vessels collection page: see each released mask, mint a free one (network fee only, one per
 // wallet), and pair the Vessels desktop app with your wallet. Nothing about the visitor is asked:
 // the wallet, the masks it holds and the computer it runs on are all read.
-import { BrowserProvider, Contract, JsonRpcProvider, getAddress, verifyTypedData } from './ethers.js'
+import { BrowserProvider, Contract, JsonRpcProvider, Wallet, ZeroAddress, getAddress, verifyTypedData } from './ethers.js'
 import { wearData } from './wear.js'
+import { claimData } from './claim.js'
 
 const $ = (id) => document.getElementById(id)
 const short = (a) => a.slice(0, 6) + '…' + a.slice(-4)
@@ -16,6 +17,19 @@ const giveBack = (() => {
     return u.protocol === 'http:' && u.hostname === '127.0.0.1' && u.pathname === '/paired' && !u.search && !u.hash ? u.href : null
   } catch { return null }
 })()
+// A claim link (#mask=N&claim=KEY) reserves one mask for whoever opens it. The fragment never reaches
+// a server; the key leaves the address bar at once and stays in this tab only, so a reload or a
+// wallet switch keeps it. It signs locally, for the connected wallet, at mint.
+const CLAIM = 'vessels-claim'
+{
+  const p = params(), key = p.get('claim')
+  if (key) {
+    p.delete('claim')
+    if (/^(0x)?[\da-f]{64}$/i.test(key)) sessionStorage.setItem(CLAIM, JSON.stringify({ mask: Number(p.get('mask')) || 1, key: key.replace(/^(0x)?/i, '0x') }))
+    history.replaceState(null, '', location.pathname + location.search + (String(p) ? '#' + p : ''))
+  }
+}
+const claimFor = (id) => { try { const c = JSON.parse(sessionStorage.getItem(CLAIM)); return c?.mask === id ? new Wallet(c.key) : null } catch { return null } }
 let cfg, reader, account, wallet, busy = false, shown = 1
 const say = (t) => ($('status').textContent = t || '')
 
@@ -86,20 +100,29 @@ async function show(id) {
   $('identity').textContent = 'Token #' + id + ' · ' + cfg.address
   const owner = await c.ownerOf(id).catch(() => null)
   if (challenge) return pairing()
-  if (!account) return act('Free to mint', 'Connect a wallet to mint this mask. You pay only the network fee.', 'Connect wallet', connect)
-  if (owner && same(owner, account)) return act('This mask is yours', 'Wear it on your desktop with your own Hermes or OpenClaw: get Vessels below and pair this wallet.', null)
+  if (owner && account && same(owner, account)) { sessionStorage.removeItem(CLAIM); return act('This mask is yours', 'Wear it on your desktop with your own Hermes or OpenClaw: get Vessels below and pair this wallet.', null) }
   if (owner) return act('Held by ' + short(owner), 'Each mask is one of a kind and already has a holder.', null)
-  if (await c.hasMinted(account)) return act('Your wallet has minted its mask', 'Each wallet can mint one mask.', null)
-  act('Free to mint', 'One of a kind. Your wallet confirms one transaction and pays only the network fee.', 'Mint', () => mint(id))
+  // A reserved mask mints only with its claim link; the link's key must still be the one on chain.
+  const reserved = await c.claimKeyOf(id).catch(() => ZeroAddress), link = claimFor(id)
+  const kept = reserved !== ZeroAddress
+  if (kept && !link) return act('Kept for someone', 'This mask is reserved for the person who has its private link.', null)
+  if (kept && !same(link.address, reserved)) return act('This link no longer works', 'It was replaced. Ask the person who sent it for the new one.', null)
+  const lead = kept ? 'Kept for you. ' : ''
+  if (!account) return act('Free to mint', lead + 'Connect a wallet to mint this mask. You pay only the network fee.', 'Connect wallet', connect)
+  if (await c.hasMinted(account)) return act('Your wallet has minted its mask', 'Each wallet can mint one mask.' + (kept ? ' Connect another wallet to mint this one.' : ''), null)
+  act('Free to mint', lead + 'One of a kind. Your wallet confirms one transaction and pays only the network fee.', 'Mint', () => mint(id, kept ? link : null))
 }
-async function mint(id) {
+async function mint(id, link) {
+  // The claim key signs for this wallet only, here in the page; the key itself is never sent.
+  const signature = link ? await link.signTypedData(...claimData(cfg, id, account)) : '0x'
   say('Confirm the mint in your wallet…')
-  if (cfg.local) await json('./mint', { account, id })
+  if (cfg.local) await json('./mint', { account, id, signature })
   else {
-    const tx = await contract(await wallet.getSigner(account)).mint(id)
+    const tx = await contract(await wallet.getSigner(account)).mint(id, signature)
     say('Sent · waiting for the network…')
     await tx.wait()
   }
+  sessionStorage.removeItem(CLAIM)
   say('Minted. It is yours.')
   await show(id)
 }
