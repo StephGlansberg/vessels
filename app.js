@@ -182,7 +182,8 @@ function download() {
     mac: ['First time: open it, then System Settings → Privacy & Security → Open Anyway.'],
     windows: ['Not yet signed, so the first time Windows warns you: More info → Run anyway.'],
     linux: ['For Ubuntu, Debian, Mint and Pop!_OS: open it with your software installer. ',
-      ...(cfg.downloads?.linuxOther ? ['Other Linux: ', link(cfg.downloads.linuxOther, 'AppImage'), '.'] : [])],
+      ...(cfg.downloads?.linuxOther ? ['Other Linux: ', link(cfg.downloads.linuxOther, 'AppImage'), '.'] : []),
+      ...(cfg.downloads?.linuxArm ? [' ARM computer: ', link(cfg.downloads.linuxArm, '.deb'), ' or ', link(cfg.downloads.linuxArmOther, 'AppImage'), '.'] : [])],
   }[os] || []
   $('download').replaceChildren(...(url
     ? [link(url, `Get Vessels for ${name}`), small(...first)]
