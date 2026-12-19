@@ -889,6 +889,7 @@
   "local": false,
   "downloads": {
     "mac": "https://github.com/StephGlansberg/vessels/releases/latest/download/Vessels-mac.dmg",
-    "linux": "https://github.com/StephGlansberg/vessels/releases/latest/download/Vessels-linux-x86_64.AppImage"
+    "linux": "https://github.com/StephGlansberg/vessels/releases/latest/download/Vessels-linux-amd64.deb",
+    "linuxOther": "https://github.com/StephGlansberg/vessels/releases/latest/download/Vessels-linux-x86_64.AppImage"
   }
 }

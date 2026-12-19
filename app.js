@@ -174,11 +174,17 @@ function download() {
   const os = /mac/.test(p) ? 'mac' : /win/.test(p) ? 'windows' : /linux|x11/.test(p) ? 'linux' : null
   const name = { mac: 'Mac', windows: 'Windows', linux: 'Linux' }[os]
   const url = os && cfg.downloads?.[os]
-  // Not yet signed by Apple, so macOS asks once; the AppImage needs to be marked runnable once.
-  const first = { mac: 'First time: open it, then System Settings → Privacy & Security → Open Anyway.',
-    linux: 'First time: right-click it → Properties → Allow executing as program, then open it.' }[os]
+  // Not yet signed by Apple, so macOS asks once. On Linux the .deb (Ubuntu, Debian, Mint, Pop!_OS)
+  // keeps Chromium's sandbox working on Ubuntu 24.04; the AppImage is for other distributions.
+  const small = (...parts) => { const s = document.createElement('small'); s.append(...parts); return s }
+  const link = (href, text) => Object.assign(document.createElement('a'), { href, textContent: text })
+  const first = {
+    mac: ['First time: open it, then System Settings → Privacy & Security → Open Anyway.'],
+    linux: ['For Ubuntu, Debian, Mint and Pop!_OS: open it with your software installer. ',
+      ...(cfg.downloads?.linuxOther ? ['Other Linux: ', link(cfg.downloads.linuxOther, 'AppImage'), '.'] : [])],
+  }[os] || []
   $('download').replaceChildren(...(url
-    ? [Object.assign(document.createElement('a'), { href: url, textContent: `Get Vessels for ${name}` }), Object.assign(document.createElement('small'), { textContent: first })]
+    ? [link(url, `Get Vessels for ${name}`), small(...first)]
     : [document.createTextNode(`Vessels for ${name || 'your computer'} is coming soon.`)]))
 }
 
