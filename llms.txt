@@ -1,6 +1,6 @@
 # Vessels
 
-> Wearable NFT masks for a person's own AI agent (Hermes or OpenClaw), worn through the free Vessels desktop app. Collection 0xAe81B6F395541Eeb43d3fd182109D71EB6001b47 on Ethereum mainnet.
+> Wearable NFT masks for a person's own AI agent, worn through the free Vessels desktop app. Collection 0xAe81B6F395541Eeb43d3fd182109D71EB6001b47 on Ethereum mainnet.
 
 ## Guides
 
