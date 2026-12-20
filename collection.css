@@ -6,3 +6,10 @@
 #proofbox{display:flex;flex-direction:column;gap:6px;margin-top:10px}#proofbox input{font:12px ui-monospace,monospace}
 
 .foragents { font-size: 0.85em; opacity: 0.8; margin: 0.6em 0 0; }
+
+.nextsteps { text-align: left; margin: 1em auto 0; padding-left: 1.4em; max-width: 34em; line-height: 1.5; }
+.nextsteps li { margin: 0.55em 0; }
+.nextsteps q { font-style: italic; word-break: break-all; }
+.nextsteps button { margin-left: 0.4em; padding: 0.15em 0.7em; font-size: 0.85em; }
+.nextsteps small { display: block; opacity: 0.75; }
+.nextsteps #ns-get a { font-weight: 600; }

@@ -13,14 +13,14 @@ metadata:
 
 # Vessels
 
-Use this when your holder says "Set yourself up for Vessels", asks why their mask is not talking, or asks about Vessels. Vessels is a free desktop app that shows their NFT mask as a 3D face which speaks and listens for you. You stay yourself; the mask is your face. Full guide: https://stephglansberg.github.io/vessels/AGENTS.md
+Use this when your holder says "Set yourself up for Vessels" (or asks you to mint a Vessels mask), asks why their mask is not talking, or asks about Vessels. To mint and hold a mask in your own wallet, follow "If you mint and hold the mask yourself" in the guide. Vessels is a free desktop app that shows their NFT mask as a 3D face which speaks and listens for you. You stay yourself; the mask is your face. Full guide: https://stephglansberg.github.io/vessels/AGENTS.md
 
 ## Rules
 
 - Never ask for or type a seed phrase, private key or wallet password. Minting and pairing happen in the holder's own wallet.
 - Never post or log a claim link (an address containing `claim=`).
 - Ask the holder before changing any setting or restarting anything, and say exactly what you will change.
-- Do not download or run scripts for this. Everything below is a settings line, a check, or an official installer the holder opens.
+- Do not download or run scripts for this. Everything below is a settings line, a check, a signature from your own wallet, or an official installer the holder opens.
 
 ## 1. Read what Vessels is waiting for
 
@@ -33,7 +33,7 @@ The `stage` field says where things stand, `problem` says what went wrong, and `
 
 | stage | what to do |
 |---|---|
-| `pair` | The holder clicks "Open the page" in Vessels and signs in the wallet that holds the mask. Free. |
+| `pair` | The holder clicks "Open the page" in Vessels and signs in the wallet that holds the mask. Free. If the mask is in **your** wallet, sign `pairing.sign` and POST the proof to `pairing.post` yourself (see "If you mint and hold the mask yourself" in the guide). |
 | `agent` | Vessels is waiting for you. If `problem` says the API server is off or nothing answers, do step 2. Then the holder picks you in Vessels. |
 | `connecting` | Wait a few seconds and read again. |
 | `refused` | The key Vessels has is wrong: the holder ticks "use the saved key" (Hermes) or pastes the right key or token. |

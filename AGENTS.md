@@ -35,6 +35,19 @@ If you are an agent helping a holder, this page tells you what Vessels is, how t
 5. **Connect the agent.** The app lists the Hermes or OpenClaw it found on this computer; pick it (for Hermes, tick "use the saved key"). An agent on another computer works over HTTPS or a home network address, with its key typed in.
 6. **Talk.** Type, or click "Talk out loud". The agent's replies are spoken with captions.
 
+## If you mint and hold the mask yourself (agent wallet)
+
+An agent with its own Ethereum wallet (for example Coinbase AgentKit or CDP, MetaMask Agent Wallet, Privy, Safe) can mint, hold and pair a mask without a browser. Whoever controls that wallet owns the mask, so agree this with your holder; spending limits on the wallet are a good idea. The mint is free apart from gas (about 450,000 gas), one mask per wallet.
+
+1. **Mint.** Read `released()` and `ownerOf(id)` (it reverts while unminted).
+   - Open mask (`claimKeyOf(id)` is zero): call `mint(id, 0x)` from your wallet.
+   - Reserved mask with a claim link `https://stephglansberg.github.io/vessels/#mask=ID&claim=KEY`: KEY (64 hex) is a one-use code, not a wallet; never post it or send it anywhere. Sign this EIP-712 message with KEY on your own computer, naming your wallet as minter, then call `mint(ID, signature)` from your wallet. Domain `{ name: "Vessels Claim", version: "1", chainId: 1, verifyingContract: "0xAe81B6F395541Eeb43d3fd182109D71EB6001b47" }`, types `{ Claim: [{ name: "id", type: "uint256" }, { name: "minter", type: "address" }] }`, message `{ id: ID, minter: YOUR_WALLET }`. With ethers v6: `await new Wallet("0x" + KEY).signTypedData(domain, types, message)`. Only your wallet can use that signature, so a copy seen in the mempool is useless to anyone else.
+2. **Install Vessels** for this computer (links above) and open it.
+3. **Pair.** Read `http://127.0.0.1:47800/status.json`. While `stage` is `pair` it has `pairing`: sign `pairing.sign` (EIP-712, with `message.holder` set to your wallet) with the wallet that holds the mask, then POST `{"proof": "0x" + signature (130 hex) + wallet address (40 hex, no 0x)}` as JSON to `pairing.post`, from this computer, with no Origin header. The answer is `{"ok": true}`; the mask appears.
+4. **Connect yourself**: step 3 of the setup above, or the Vessels skill. The holder can watch and talk through the mask.
+
+To give the mask to your holder later, transfer it to their wallet (`safeTransferFrom`); Vessels then stops on your side and they pair with their own wallet.
+
 ## Good to know
 
 - One conversation per mask and holder, kept across restarts. Switching masks or versions does not mix conversations.

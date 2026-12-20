@@ -109,6 +109,7 @@ async function disconnect() {
 // --- one mask
 async function show(id) {
   shown = id
+  $('nextsteps').hidden = true; $('download').hidden = false // shown again only for a mask this wallet holds
   for (const a of $('masks').children) a.toggleAttribute('aria-current', Number(a.dataset.id) === id)
   const c = contract(reader)
   const meta = await versionMeta(id)
@@ -122,7 +123,7 @@ async function show(id) {
   $('identity').textContent = 'Token #' + id + ' · ' + cfg.address
   const owner = await c.ownerOf(id).catch(() => null)
   if (challenge) return pairing()
-  if (owner && account && same(owner, account)) { sessionStorage.removeItem(CLAIM); return act('This mask is yours', 'Wear it on your desktop with your own Hermes or OpenClaw: get Vessels below and pair this wallet.', null) }
+  if (owner && account && same(owner, account)) { sessionStorage.removeItem(CLAIM); act('This mask is yours', 'Three steps to wear it on your desktop:', null); return nextSteps() }
   if (owner) return act('Held by ' + short(owner), 'Each mask is one of a kind and already has a holder.', null)
   // A reserved mask mints only with its claim link; the link's key must still be the one on chain.
   const reserved = await c.claimKeyOf(id).catch(() => ZeroAddress), link = claimFor(id)
@@ -170,6 +171,16 @@ async function pairing() {
 $('copy').onclick = () => navigator.clipboard.writeText($('proof').value).then(() => say('Copied.'))
 
 // --- the download for this computer, read from the browser
+// After a mint: the three steps, with the sentence the holder gives their own agent.
+function nextSteps() {
+  const guide = new URL('AGENTS.md', location.href.split('#')[0]).href
+  const line = 'Set yourself up for Vessels: ' + guide
+  $('ns-ask').textContent = line
+  $('ns-copy').onclick = async () => { await navigator.clipboard.writeText(line); $('ns-copy').textContent = 'Copied' }
+  $('ns-get').replaceChildren(...[...$('download').childNodes].map((n) => n.cloneNode(true))) // this computer's download, as step 1
+  $('download').hidden = true
+  $('nextsteps').hidden = false
+}
 function download() {
   const p = (navigator.userAgentData?.platform || navigator.platform || '').toLowerCase()
   const os = /mac/.test(p) ? 'mac' : /win/.test(p) ? 'windows' : /linux|x11/.test(p) ? 'linux' : null
