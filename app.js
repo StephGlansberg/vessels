@@ -114,7 +114,7 @@ async function show(id) {
   const c = contract(reader)
   const meta = await versionMeta(id)
   $('name').textContent = meta.mask?.name || meta.name
-  $('eyebrow').textContent = 'Vessels  /  Nº ' + String(id).padStart(3, '0')
+  $('eyebrow').textContent = 'Nº ' + String(id).padStart(3, '0')
   $('art').src = './versions/' + meta.image_sha256 + '.png'
   $('art').alt = meta.mask?.name || ''
   $('source').href = meta.credits.source; $('source').textContent = meta.credits.artist
@@ -123,17 +123,19 @@ async function show(id) {
   $('identity').textContent = 'Token #' + id + ' · ' + cfg.address
   const owner = await c.ownerOf(id).catch(() => null)
   if (challenge) return pairing()
-  if (owner && account && same(owner, account)) { sessionStorage.removeItem(CLAIM); act('This mask is yours', 'Three steps to wear it on your desktop:', null); return nextSteps() }
-  if (owner) return act('Held by ' + short(owner), 'Each mask is one of a kind and already has a holder.', null)
+  if (owner && account && same(owner, account)) { sessionStorage.removeItem(CLAIM); act('This mask is yours', '', null); return nextSteps() }
+  if (owner) return act('Held by ' + short(owner), '', null)
   // A reserved mask mints only with its claim link; the link's key must still be the one on chain.
   const reserved = await c.claimKeyOf(id).catch(() => ZeroAddress), link = claimFor(id)
   const kept = reserved !== ZeroAddress
-  if (kept && !link) return act('Kept for someone', 'This mask is reserved for the person who has its private link.', null)
-  if (kept && !same(link.address, reserved)) return act('This link no longer works', 'It was replaced. Ask the person who sent it for the new one.', null)
+  if (kept && !link) return act('Reserved', 'Only its private link can mint it.', null)
+  if (kept && !same(link.address, reserved)) return act('This link no longer works', 'Ask for the new one.', null)
   const lead = kept ? 'Kept for you. ' : ''
-  if (!account) return act('Free to mint', lead + 'Connect a wallet to mint this mask. You pay only the network fee.', 'Connect wallet', connect)
-  if (await c.hasMinted(account)) return act('Your wallet has minted its mask', 'Each wallet can mint one mask.' + (kept ? ' Connect another wallet to mint this one.' : ''), null)
-  act('Free to mint', lead + 'One of a kind. Your wallet confirms one transaction and pays only the network fee.', 'Mint', () => mint(id, kept ? link : null))
+  // One button does the whole step: connect the wallet if needed, then continue with the mint.
+  const thenMint = async () => { await connect(); await show(id); if (!$('action').hidden && $('action').textContent === 'Mint') $('action').click() }
+  if (!account) return act('Free to mint', lead + 'Network fee only.', 'Mint', thenMint)
+  if (await c.hasMinted(account)) return act('One mask per wallet', kept ? 'Use another wallet for this one.' : '', null)
+  act('Free to mint', lead + 'Network fee only.', 'Mint', () => mint(id, kept ? link : null))
 }
 async function mint(id, link) {
   // The claim key signs for this wallet only, here in the page; the key itself is never sent.
@@ -152,10 +154,10 @@ async function mint(id, link) {
 
 // --- pairing the desktop app: one signature that proves this wallet, for this pairing only
 async function pairing() {
-  if (!account) return act('Pair with Vessels', 'Connect the wallet that holds your masks.', 'Connect wallet', connect)
+  if (!account) return act('Pair with Vessels', '', 'Pair', async () => { await connect(); await show(shown); if (!$('action').hidden) $('action').click() })
   const holds = (await Promise.all(cfg.masks.map(async (id) => same(await contract(reader).ownerOf(id).catch(() => null), account) && id))).filter(Boolean)
-  if (!holds.length) return act('No masks in this wallet', 'Mint a mask first, or connect the wallet that holds yours.', null)
-  act('Pair with Vessels', `Sign once to show the Vessels app this wallet. It can then wear your ${holds.length === 1 ? 'mask' : holds.length + ' masks'}. Nothing is sent or spent.`, 'Pair with Vessels', async () => {
+  if (!holds.length) return act('No mask in this wallet', 'Use the wallet that holds yours.', null)
+  act('Pair with Vessels', 'Sign once. Free.', 'Pair', async () => {
     const typed = wearData(cfg, account, challenge)
     const proof = cfg.local
       ? await json('./wear', { account, challenge })
@@ -191,15 +193,15 @@ function download() {
   const small = (...parts) => { const s = document.createElement('small'); s.append(...parts); return s }
   const link = (href, text) => Object.assign(document.createElement('a'), { href, textContent: text })
   const first = {
-    mac: ['First time: open it, then System Settings → Privacy & Security → Open Anyway.'],
-    windows: ['Not yet signed, so the first time Windows warns you: More info → Run anyway.'],
-    linux: ['For Ubuntu, Debian, Mint and Pop!_OS: open it with your software installer. ',
-      ...(cfg.downloads?.linuxOther ? ['Other Linux: ', link(cfg.downloads.linuxOther, 'AppImage'), '.'] : []),
-      ...(cfg.downloads?.linuxArm ? [' ARM computer: ', link(cfg.downloads.linuxArm, '.deb'), ' or ', link(cfg.downloads.linuxArmOther, 'AppImage'), '.'] : [])],
+    mac: ['First open: Privacy & Security → Open Anyway.'],
+    windows: ['First open: More info → Run anyway.'],
+    linux: ['Ubuntu, Debian: open with your software installer. ',
+      ...(cfg.downloads?.linuxOther ? ['Other: ', link(cfg.downloads.linuxOther, 'AppImage'), '.'] : []),
+      ...(cfg.downloads?.linuxArm ? [' ARM: ', link(cfg.downloads.linuxArm, '.deb'), '.'] : [])],
   }[os] || []
   $('download').replaceChildren(...(url
     ? [link(url, `Get Vessels for ${name}`), small(...first)]
-    : [document.createTextNode(`Vessels for ${name || 'your computer'} is coming soon.`)]))
+    : []))
 }
 
 async function init() {
