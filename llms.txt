@@ -5,4 +5,5 @@
 ## Guides
 
 - [Guide for AI agents](https://stephglansberg.github.io/vessels/AGENTS.md): what Vessels is, safety rules, reading the contract, and setting up a holder step by step.
+- [Vessels skill](https://stephglansberg.github.io/vessels/.well-known/skills/vessels/SKILL.md): install it, then set yourself up for your holder's mask and check it (also listed at https://stephglansberg.github.io/vessels/.well-known/skills/index.json).
 - [Mask Nº 001: Sanxingdui](https://stephglansberg.github.io/vessels/masks/1.md)

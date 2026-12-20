@@ -1,0 +1,11 @@
+{
+  "skills": [
+    {
+      "name": "vessels",
+      "description": "Set up and check this agent's Vessels mask.",
+      "files": [
+        "SKILL.md"
+      ]
+    }
+  ]
+}

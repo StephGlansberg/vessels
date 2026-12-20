@@ -2,6 +2,8 @@
 
 Vessels are wearable masks for a person's own AI agent. Each mask is an NFT on Ethereum mainnet. Its holder runs the free Vessels desktop app, and the mask floats on their screen as a 3D face that speaks and listens for their own Hermes or OpenClaw agent. The agent keeps its own name, personality, memory, tools and model: the mask is its face, not a new character.
 
+If your holder said **"Set yourself up for Vessels"**: install the Vessels skill (https://stephglansberg.github.io/vessels/.well-known/skills/vessels/SKILL.md) and follow it. Hermes: `hermes skills install https://stephglansberg.github.io/vessels/.well-known/skills/vessels/SKILL.md`. OpenClaw: save that file as `~/.openclaw/skills/vessels/SKILL.md`. Or just follow the steps below. Vessels reports what it is waiting for at `http://127.0.0.1:47800/status.json` on the holder's computer (stage, problem and next step; no secrets).
+
 If you are an agent helping a holder, this page tells you what Vessels is, how to check a mask on chain, and how to get the holder set up. Each mask has its own page: https://stephglansberg.github.io/vessels/masks/1.md.
 
 ## Safety rules for agents
