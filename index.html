@@ -12,7 +12,7 @@
   <body>
     <header>
       <div class="logo">Vessels</div>
-      <div class="tools"><span id="network">Ethereum</span><button id="wallet">Connect</button></div>
+      <div class="tools"><span id="network">Ethereum</span><button id="wallet" disabled>Connect</button></div>
     </header>
     <main>
       <section id="stage" aria-label="Mask">
@@ -27,7 +27,7 @@
           <h2 id="title"></h2>
           <p id="detail"></p>
           <button id="action" class="gold" hidden></button>
-          <div id="walletpick" class="walletpick" hidden></div>
+          <button id="switch" hidden>Switch wallet</button>
           <div id="proofbox" hidden>
             <label for="proof">Your pairing proof</label>
             <input id="proof" readonly />
@@ -50,5 +50,9 @@
         </details>
       </section>
     </main>
+    <dialog id="wallet-options" aria-labelledby="wallet-title">
+      <form method="dialog"><h2 id="wallet-title">Choose a wallet</h2><button aria-label="Close">×</button></form>
+      <div></div>
+    </dialog>
   </body>
 </html>

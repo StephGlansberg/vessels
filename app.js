@@ -1,7 +1,7 @@
 // The Vessels collection page: see each released mask, mint a free one (network fee only, one per
 // wallet), and pair the Vessels desktop app with your wallet. Nothing about the visitor is asked:
 // the wallet, the masks it holds and the computer it runs on are all read.
-import { BrowserProvider, Contract, JsonRpcProvider, Wallet, ZeroAddress, getAddress, verifyTypedData } from './ethers.js'
+import { BrowserProvider, Contract, JsonRpcProvider, Wallet, TypedDataEncoder, ZeroAddress, getAddress, verifyTypedData } from './ethers.js'
 import { wearData } from './wear.js'
 import { claimData } from './claim.js'
 
@@ -30,7 +30,7 @@ const CLAIM = 'vessels-claim'
   }
 }
 const claimFor = (id) => { try { const c = JSON.parse(sessionStorage.getItem(CLAIM)); return c?.mask === id ? new Wallet(c.key) : null } catch { return null } }
-let cfg, reader, account, wallet, busy = false, shown = 1
+let cfg, reader, account, wallet, connection, provider, busy = false, shown = 1
 const say = (t) => ($('status').textContent = t || '')
 
 async function json(path, body) {
@@ -41,20 +41,27 @@ async function json(path, body) {
 }
 async function run(fn) {
   if (busy) return
+  say('')
   busy = true
-  $('action').disabled = $('wallet').disabled = true
-  try { await fn() } catch (e) { say(e.code === 'ACTION_REJECTED' ? 'Cancelled in wallet.' : e.shortMessage || e.message) }
-  finally { busy = false; $('action').disabled = $('wallet').disabled = false }
+  $('switch').disabled = $('action').disabled = $('wallet').disabled = true
+  try { await fn() } catch (e) { say(e.code === 'ACTION_REJECTED' || e.code === 4001 ? 'Cancelled in wallet.'
+    : String(e.shortMessage || e.message || 'Wallet unavailable.').split('\n')[0].replace(/https?:\/\/\S+|[a-f0-9]{40,}/gi, '…').slice(0,120)) }
+  finally {
+    busy = false
+    $('switch').disabled = $('wallet').disabled = false
+    $('action').disabled = !$('action').onclick
+  }
 }
 function act(title, detail, label, fn) {
   $('title').textContent = title
   $('detail').textContent = detail
   $('action').hidden = !label
   $('action').textContent = label || ''
-  $('action').onclick = () => run(fn)
+  $('action').onclick = fn ? () => run(fn) : null
+  $('action').disabled = busy || !fn
 }
 
-// --- the chain: through the wallet once connected, otherwise read-only
+// Read independently of the connected wallet and its selected network.
 const contract = (runner) => new Contract(cfg.address, cfg.abi, runner)
 async function versionMeta(id) {
   const c = contract(reader)
@@ -63,55 +70,59 @@ async function versionMeta(id) {
   return (await fetch('./versions/' + key + '.json')).json()
 }
 
-// --- wallet: any browser wallet. Wallets announce themselves (EIP-6963); with more than one the
-// visitor picks, and the page remembers the pick. Older wallets that only set window.ethereum still work.
-const WALLET = 'vessels-wallet', wallets = []
-window.addEventListener('eip6963:announceProvider', (e) => { if (!wallets.some((w) => w.info.uuid === e.detail.info.uuid)) wallets.push(e.detail) })
-window.dispatchEvent(new Event('eip6963:requestProvider'))
-const remembered = () => wallets.find((w) => w.info.rdns === localStorage.getItem(WALLET))?.provider
-  || (wallets.length <= 1 ? wallets[0]?.provider || window.ethereum : null)
-function pickWallet() {
-  const known = remembered()
-  if (known) return known
-  if (!wallets.length) throw Error('Open this page in a browser with an Ethereum wallet.')
-  say('Choose your wallet.')
-  return new Promise((ok) => $('walletpick').replaceChildren(...wallets.map((w) => {
-    const b = document.createElement('button')
-    b.append(Object.assign(document.createElement('img'), { src: w.info.icon, alt: '' }), w.info.name)
-    b.onclick = () => { localStorage.setItem(WALLET, w.info.rdns); $('walletpick').hidden = true; say(''); ok(w.provider) }
-    $('walletpick').hidden = false
-    return b
-  })))
+function resetWallet() {
+  account = wallet = provider = null
+  $('wallet').textContent = 'Connect'
+  $('wallet').title = ''
+  $('proofbox').hidden = true
+  $('proof').value = ''
 }
-let eth
-async function connect() {
+async function connect(choose = false) {
   if (cfg.local) {
-    account = cfg.accounts[Math.min(Number(params().get('wallet') || 0), cfg.accounts.length - 1)]
+    const index = Number(params().get('wallet') || 0)
+    account = cfg.accounts[choose ? (cfg.accounts.indexOf(account) + 1) % cfg.accounts.length : index]
+    if (!account) throw Error('Unknown test wallet.')
   } else {
-    eth = await pickWallet()
-    wallet = new BrowserProvider(eth, undefined, { cacheTimeout: -1 })
-    account = getAddress((await wallet.send('eth_requestAccounts', []))[0])
-    if (Number((await wallet.getNetwork()).chainId) !== cfg.chainId)
-      await wallet.send('wallet_switchEthereumChain', [{ chainId: '0x' + cfg.chainId.toString(16) }])
-    reader = wallet
-    for (const e of ['accountsChanged', 'chainChanged']) eth.on?.(e, () => location.reload())
+    connection ??= await import('./wallet/wallet.js')
+    const result = await connection.openWallet(() => location.reload())
+    provider = result.provider
+    account = getAddress(result.address)
+    wallet = new BrowserProvider(provider, 'any', { cacheTimeout: -1 })
   }
   $('wallet').textContent = short(account) + ' · Disconnect'
-  $('wallet').title = 'Disconnect ' + account
-  await show(shown)
+  $('wallet').title = 'Disconnect'
 }
 async function disconnect() {
-  if (!cfg.local) await wallet?.send('wallet_revokePermissions', [{ eth_accounts: {} }]).catch(() => {})
-  localStorage.removeItem(WALLET) // the next Connect may pick another wallet
-  location.reload()
+  resetWallet()
+  try { await connection?.disconnectWallet() } finally { await show(shown) }
+}
+async function signer() {
+  await connection.ensureEthereum(provider)
+  return wallet.getSigner(account)
+}
+async function ownerOf(id) {
+  try { return await contract(reader).ownerOf(id) }
+  catch (e) { if (e.code === 'CALL_EXCEPTION') return null; throw e }
+}
+async function mintOption(id, owner = undefined) {
+  if (owner === undefined ? await ownerOf(id) : owner) return { title: 'Already minted' }
+  const c = contract(reader)
+  const reserved = await c.claimKeyOf(id)
+  const kept = reserved !== ZeroAddress
+  const link = kept && claimFor(id)
+  if (kept && !link) return { title: 'Reserved', detail: 'Open your private link in this tab.' }
+  if (kept && !same(link.address, reserved)) return { title: 'This link no longer works', detail: 'Ask for a new link.' }
+  if (account && await c.hasMinted(account)) return { title: 'One mask per wallet' }
+  return { available: true, link, detail: (kept ? 'Kept for you. ' : '') + 'Network fee only.' }
 }
 
 // --- one mask
 async function show(id) {
   shown = id
+  $('switch').hidden = true
+  $('proofbox').hidden = true
   $('nextsteps').hidden = true; $('download').hidden = false // shown again only for a mask this wallet holds
   for (const a of $('masks').children) a.toggleAttribute('aria-current', Number(a.dataset.id) === id)
-  const c = contract(reader)
   const meta = await versionMeta(id)
   $('name').textContent = meta.mask?.name || meta.name
   $('eyebrow').textContent = 'Nº ' + String(id).padStart(3, '0')
@@ -121,56 +132,81 @@ async function show(id) {
   $('agentdoc').href = 'masks/' + id + '.md' // written for agents: facts and setup, see agents.mjs
   $('license').href = meta.credits.license; $('changes').textContent = meta.credits.changes || ''
   $('identity').textContent = 'Token #' + id + ' · ' + cfg.address
-  const owner = await c.ownerOf(id).catch(() => null)
-  if (challenge) return pairing()
-  if (owner && account && same(owner, account)) { sessionStorage.removeItem(CLAIM); act('This mask is yours', '', null); return nextSteps() }
+  if (challenge) return pairing(id)
+  const owner = await ownerOf(id)
+  if (same(owner, account)) { clearClaim(id); act('This mask is yours', '', null); return nextSteps() }
   if (owner) return act('Held by ' + short(owner), '', null)
-  // A reserved mask mints only with its claim link; the link's key must still be the one on chain.
-  const reserved = await c.claimKeyOf(id).catch(() => ZeroAddress), link = claimFor(id)
-  const kept = reserved !== ZeroAddress
-  if (kept && !link) return act('Reserved', 'Only its private link can mint it.', null)
-  if (kept && !same(link.address, reserved)) return act('This link no longer works', 'Ask for the new one.', null)
-  const lead = kept ? 'Kept for you. ' : ''
-  // One button does the whole step: connect the wallet if needed, then continue with the mint.
-  const thenMint = async () => { await connect(); await show(id); if (!$('action').hidden && $('action').textContent === 'Mint') $('action').click() }
-  if (!account) return act('Free to mint', lead + 'Network fee only.', 'Mint', thenMint)
-  if (await c.hasMinted(account)) return act('One mask per wallet', kept ? 'Use another wallet for this one.' : '', null)
-  act('Free to mint', lead + 'Network fee only.', 'Mint', () => mint(id, kept ? link : null))
+  const option = await mintOption(id, owner)
+  if (!option.available) return act(option.title, option.detail || '', null)
+  act('Free to mint', option.detail, 'Mint', () => mint(id))
 }
-async function mint(id, link) {
+function clearClaim(id) {
+  if (claimFor(id)) sessionStorage.removeItem(CLAIM)
+}
+async function mint(id) {
+  if (!account) await connect()
+  const { available, link } = await mintOption(id)
+  if (!available) return show(id)
   // The claim key signs for this wallet only, here in the page; the key itself is never sent.
   const signature = link ? await link.signTypedData(...claimData(cfg, id, account)) : '0x'
   say('Confirm the mint in your wallet…')
   if (cfg.local) await json('./mint', { account, id, signature })
   else {
-    const tx = await contract(await wallet.getSigner(account)).mint(id, signature)
+    const tx = await contract(await signer()).mint(id, signature)
     say('Sent · waiting for the network…')
     await tx.wait()
   }
-  sessionStorage.removeItem(CLAIM)
-  say('Minted. It is yours.')
+  clearClaim(id)
+  say('Minted.')
+  if (challenge) {
+    act('Pair with Vessels', 'Sign once. Free.', 'Pair', signPair)
+    $('switch').hidden = true
+    return signPair()
+  }
   await show(id)
 }
 
 // --- pairing the desktop app: one signature that proves this wallet, for this pairing only
-async function pairing() {
-  if (!account) return act('Pair with Vessels', '', 'Pair', async () => { await connect(); await show(shown); if (!$('action').hidden) $('action').click() })
-  const holds = (await Promise.all(cfg.masks.map(async (id) => same(await contract(reader).ownerOf(id).catch(() => null), account) && id))).filter(Boolean)
-  if (!holds.length) return act('No mask in this wallet', 'Use the wallet that holds yours.', null)
-  act('Pair with Vessels', 'Sign once. Free.', 'Pair', async () => {
-    const typed = wearData(cfg, account, challenge)
-    const proof = cfg.local
-      ? await json('./wear', { account, challenge })
-      : await (await wallet.getSigner(account)).signTypedData(...typed)
-    if (!same(verifyTypedData(...typed, proof), account)) throw Error('Signature does not match this wallet.')
-    const handed = proof + account.slice(2) // the signature, then the wallet it proves
-    if (giveBack) return location.assign(giveBack + '#proof=' + handed)
-    $('proof').value = handed
-    $('proofbox').hidden = false
-    say('Paste this into Vessels, or open the pairing link from the app again.')
+async function pairing(id, continuePair = false) {
+  if (!account) return act('Pair with Vessels', '', 'Pair', async () => {
+    await connect()
+    await pairing(id, true)
   })
+  const holds = (await contract(reader).balanceOf(account)) > 0n
+  if (holds) {
+    $('switch').hidden = true
+    act('Pair with Vessels', 'Sign once. Free.', 'Pair', signPair)
+    if (continuePair) await signPair()
+    return
+  }
+  const option = await mintOption(id)
+  act('No mask in this wallet', option.detail || option.title, 'Mint', option.available ? () => mint(id) : null)
+  $('switch').hidden = false
 }
-$('copy').onclick = () => navigator.clipboard.writeText($('proof').value).then(() => say('Copied.'))
+$('switch').onclick = () => run(async () => {
+  if (!cfg.local) await disconnect()
+  await connect(true)
+  await show(shown)
+})
+
+async function signPair() {
+  const typed = wearData(cfg, account, challenge)
+  say('Sign in your wallet.')
+  const proof = cfg.local ? await json('./wear', { account, challenge }) : await (await signer()).signTypedData(...typed)
+  let valid = false
+  try { valid = same(verifyTypedData(...typed, proof), account) } catch {}
+  if (!valid && !cfg.local) {
+    const smart = new Contract(account, ['function isValidSignature(bytes32,bytes) view returns (bytes4)'], reader)
+    valid = await smart.isValidSignature(TypedDataEncoder.hash(...typed), proof) === '0x1626ba7e'
+  }
+  if (!valid) throw Error('Signature does not match this wallet.')
+  const handed = proof + account.slice(2)
+  if (giveBack) return location.assign(giveBack + '#proof=' + handed)
+  $('proof').value = handed
+  $('proofbox').hidden = false
+  say('Paste into Vessels under Trouble?.')
+}
+$('copy').onclick = () => run(async () => { await navigator.clipboard.writeText($('proof').value); say('Copied.') })
 
 // --- the download for this computer, read from the browser
 // After a mint: the three steps, with the sentence the holder gives their own agent.
@@ -206,7 +242,8 @@ function download() {
 
 async function init() {
   cfg = await json('./settings.json')
-  $('network').textContent = cfg.local ? 'Local rehearsal' : { 1: 'Ethereum', 11155111: 'Sepolia' }[cfg.chainId] || 'Ethereum'
+  if (!cfg.local && cfg.chainId !== 1) throw Error('Ethereum mainnet required.')
+  $('network').textContent = cfg.local ? 'Local rehearsal' : 'Ethereum'
   reader = cfg.local ? new JsonRpcProvider(location.origin + '/rpc', cfg.chainId, { staticNetwork: true, batchMaxCount: 1 }) : new JsonRpcProvider(cfg.rpc, cfg.chainId, { staticNetwork: true, batchMaxCount: 1 })
   // Released masks come from the chain itself.
   cfg.masks = Array.from({ length: Number(await contract(reader).released()) }, (_, i) => i + 1)
@@ -214,15 +251,15 @@ async function init() {
   $('masks').hidden = cfg.masks.length < 2
   $('masks').replaceChildren(...cfg.masks.map((id) => Object.assign(document.createElement('a'), { href: '#mask=' + id, textContent: 'Nº ' + String(id).padStart(3, '0'), onclick: (e) => { e.preventDefault(); run(() => show(id)) } })))
   $('masks').children[0]?.dataset && [...$('masks').children].forEach((a, i) => (a.dataset.id = cfg.masks[i]))
-  shown = Number(params().get('mask')) || cfg.masks[0]
-  $('wallet').onclick = () => run(account ? disconnect : connect)
+  const requested = Number(params().get('mask')) || (challenge && cfg.masks.find(claimFor))
+  shown = cfg.masks.includes(requested) ? requested : cfg.masks[0]
+  $('wallet').onclick = () => run(async () => {
+    if (account) return disconnect()
+    await connect()
+    await show(shown)
+  })
   download()
   await show(shown)
-  // A wallet that already trusts this page connects without a click (eth_accounts never prompts).
-  const known = !cfg.local && remembered()
-  if (known) {
-    const trusted = await known.request({ method: 'eth_accounts' }).catch(() => [])
-    if (trusted?.length) await run(connect)
-  }
+  $('wallet').disabled = false
 }
-init().catch((e) => say(e.message))
+init().catch((e) => say(e.shortMessage || e.message))

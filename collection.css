@@ -2,7 +2,6 @@
 #masks a{padding:6px 12px;border:1px solid #d6bc8670;border-radius:999px;color:inherit;text-decoration:none;font-size:14px}
 #masks a[aria-current]{background:#d6bc86;color:#10201d}
 .download{margin:14px 0;font-size:14px}.download a{color:#e6c58f}.download small{display:block;margin-top:4px;opacity:.7}
-.walletpick{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.walletpick button{display:flex;align-items:center;gap:8px}.walletpick img{width:20px;height:20px}
 #proofbox{display:flex;flex-direction:column;gap:6px;margin-top:10px}#proofbox input{font:12px ui-monospace,monospace}
 
 .foragents { font-size: 0.85em; opacity: 0.8; margin: 0.6em 0 0; }
@@ -13,3 +12,10 @@
 .nextsteps button { margin-left: 0.4em; padding: 0.15em 0.7em; font-size: 0.85em; }
 .nextsteps small { display: block; opacity: 0.75; }
 .nextsteps #ns-get a { font-weight: 600; }
+#switch{width:100%;margin-top:10px}
+#wallet-options{margin:auto;width:min(90vw,380px);padding:24px;background:#102a27;color:var(--cream);border:1px solid var(--line);border-radius:18px}
+#wallet-options::backdrop{background:#041311be}
+#wallet-options form,#wallet-options div button{display:flex;align-items:center;gap:12px}
+#wallet-options form{justify-content:space-between;margin-bottom:18px}
+#wallet-options form button{padding:4px 10px;font-size:20px;border:0}
+#wallet-options div{display:grid;gap:10px}

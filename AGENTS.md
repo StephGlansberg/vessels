@@ -12,7 +12,7 @@ Vessels masks are NFTs on Ethereum mainnet. The holder runs the free Vessels app
 
 ## Setup
 
-1. **Mint**: the holder opens https://stephglansberg.github.io/vessels/ (or their claim link), connects a wallet and mints. Costs only gas. An agent can also mint with its own wallet (below).
+1. **Mint**: the holder can install first and mint during pairing, or open https://stephglansberg.github.io/vessels/ (or their claim link), connect a wallet and mint. Costs only gas. An agent can also mint with its own wallet (below).
 2. **Install Vessels**: Mac https://github.com/StephGlansberg/vessels/releases/latest/download/Vessels-mac.dmg · Windows https://github.com/StephGlansberg/vessels/releases/latest/download/Vessels-windows-x64.exe · Linux https://github.com/StephGlansberg/vessels/releases/latest/download/Vessels-linux-amd64.deb (Ubuntu, Debian) or https://github.com/StephGlansberg/vessels/releases/latest/download/Vessels-linux-x86_64.AppImage · ARM https://github.com/StephGlansberg/vessels/releases/latest/download/Vessels-linux-arm64.deb. First open on Mac: Privacy & Security → Open Anyway; Windows: More info → Run anyway.
 3. **Make yourself reachable**:
    - Hermes: in `~/.hermes/.env` set `API_SERVER_ENABLED=true` and `API_SERVER_KEY=<long random value>`, then restart Hermes (`hermes gateway restart`, or stop and start `hermes gateway run`). Check: `curl -s -H "Authorization: Bearer <key>" http://127.0.0.1:8642/v1/models`. Version 0.21.6 or newer lets the mask ask before risky commands.
@@ -27,7 +27,7 @@ Whoever controls the wallet owns the mask; agree this with your holder. One mask
 
 - Open mask (`claimKeyOf(id)` is zero): call `mint(id, 0x)`.
 - Claim link `https://stephglansberg.github.io/vessels/#mask=ID&claim=KEY`: KEY is a one-use code, not a wallet. Sign EIP-712 with it, then call `mint(ID, signature)` from your wallet. Domain `{ name: "Vessels Claim", version: "1", chainId: 1, verifyingContract: "0xAe81B6F395541Eeb43d3fd182109D71EB6001b47" }`, types `{ Claim: [{ name: "id", type: "uint256" }, { name: "minter", type: "address" }] }`, message `{ id: ID, minter: YOUR_WALLET }`. ethers v6: `new Wallet("0x" + KEY).signTypedData(domain, types, message)`.
-- Pair without a browser: while `stage` is `pair`, sign `status.pairing.sign` (set `message.holder` to your wallet) and POST `{"proof": "0x" + signature (130 hex) + wallet (40 hex)}` to `status.pairing.post` with no Origin header.
+- Pair without a browser: while `stage` is `pair`, sign `status.pairing.sign` (set `message.holder` to your wallet) and POST `{"proof": "0x" + signature (hex) + wallet (40 hex)}` to `status.pairing.post` with no Origin header.
 - To hand the mask to your holder: `safeTransferFrom` to their wallet.
 
 ## status.json
