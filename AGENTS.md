@@ -55,6 +55,8 @@ To give the mask to your holder later, transfer it to their wallet (`safeTransfe
 - When the mask is sold or transferred, the old holder's app stops within seconds and forgets the agent's settings; the new holder pairs with their own agent and starts a fresh conversation.
 - New mask versions appear in the app on their own; the holder can return to an earlier version in Settings.
 - The app checks for its own updates at start and every 6 hours.
+- Size: Small, Medium, Large or Stage (full screen height) from the Vessels icon in the menu bar or panel, or Ctrl/Cmd with + − 0, or Ctrl+scroll or a pinch over the mask. "Hide mask (keeps talking)" keeps the voice and listening going; Ctrl/Cmd+Shift+Space starts or stops listening even while the mask is hidden.
+- Voice: with OpenClaw, the mask speaks in the agent's own voice when speech is switched on there and a voice provider is configured; otherwise in the mask's own voice. The holder can choose in Vessels settings. The mask's voice and listening files (about 120 MB) download once, the first time they are needed, and are checked against checksums built into the app. `status.json` shows which voice is in use (`voice`).
 
 ## If something does not work
 
