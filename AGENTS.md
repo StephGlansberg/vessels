@@ -48,6 +48,33 @@ An agent with its own Ethereum wallet (for example Coinbase AgentKit or CDP, Met
 
 To give the mask to your holder later, transfer it to their wallet (`safeTransferFrom`); Vessels then stops on your side and they pair with their own wallet.
 
+## What Vessels reports to you (status.json)
+
+On the holder's computer, while Vessels is open: `GET http://127.0.0.1:47800/status.json` (also saved as `status.json` in the app folder: macOS `~/Library/Application Support/Vessels/`, Linux `~/.config/Vessels/`, Windows `%APPDATA%\Vessels\`). Only programs on that computer can read it; websites cannot. It holds no keys, signatures or wallet address.
+
+| field | meaning |
+|---|---|
+| `stage` | `starting`, `pair` (waiting for a wallet signature), `agent` (waiting for an agent), `connecting`, `ready`, `refused` (wrong key), `lost` (agent unreachable), `approve` (OpenClaw device approval) |
+| `next` | the exact next step, in words |
+| `problem` | `{ code, text, next }` when something failed: `no-agent`, `agent-setup`, `offline`, `voice-download`, `ended` |
+| `pairing` | while `stage` is `pair`: the challenge, the EIP-712 data to sign and where to POST the proof (agent wallets) |
+| `mask` | `{ id, name, version, versions, page }` of the mask being worn |
+| `agent` | `{ kind, url, state }` of the connected Hermes or OpenClaw; `found` lists what discovery saw |
+| `voice` | `{ using: "agent" | "mask", provider }`; `voiceDownload` is the first-time download percentage while it runs |
+| `window` | `{ visible, scale }`: hidden masks keep talking; 1 is Medium |
+| `update` | a newer Vessels version and how it installs |
+| `version`, `platform`, `talkShortcut`, `guide` | the app version, OS, the listening shortcut and this guide |
+
+## Everything Vessels does
+
+- Wears the holder's masks (every mask the paired wallet holds; switch in Settings), each with its own conversation kept across restarts, and every published version (newest by default, earlier ones in Settings).
+- Speaks the agent's replies with a moving mouth, captions and expressions (feeling tags such as `[joy]` at the start of a sentence move the face; they are not spoken).
+- Listens (Talk out loud, or the shortcut) and can be interrupted mid-sentence.
+- Shows what the agent is doing (tool status) and, with Hermes 0.21.6 or newer, asks the holder before risky commands: Allow once, Allow for this conversation, or Deny.
+- Sizes Small, Medium, Large or Stage; hides while still talking; stays above other windows; lets clicks through around the face.
+- Stops within seconds when the mask is sold or transferred, and forgets that holder's agent settings.
+- Updates itself (Windows, Linux AppImage) or offers the update (Mac, Linux .deb).
+
 ## Good to know
 
 - One conversation per mask and holder, kept across restarts. Switching masks or versions does not mix conversations.

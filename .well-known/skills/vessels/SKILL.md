@@ -1,7 +1,7 @@
 ---
 name: vessels
 description: Set up and check this agent's Vessels mask.
-version: 1.0.0
+version: 1.1.0
 author: Vessels
 license: MIT
 platforms: [linux, macos, windows]
@@ -51,6 +51,10 @@ API_SERVER_KEY=<a long random value, e.g. from: openssl rand -hex 32>
 Then restart your gateway: `hermes gateway restart` if it runs as a service, otherwise the holder stops and starts `hermes gateway run`. Restarting ends your current reply, so tell the holder first and ask them to come back to you after. Check: `curl -s -H "Authorization: Bearer <key>" http://127.0.0.1:8642/v1/models` returns a model (8642 unless `API_SERVER_PORT` says otherwise). Hermes 0.21.6 or newer can ask the holder in the mask before risky commands; older versions work, but those commands are blocked (`hermes update`).
 
 **OpenClaw.** Keep the Gateway running (`openclaw gateway`). Vessels finds it from OpenClaw's settings and pairs as a device called Vessels; approve it if asked.
+
+## Other things you can see or tell the holder
+
+`status.json` also says which voice is in use (`voice`), whether the mask is shown and its size (`window`), a pending update (`update`) and the listening shortcut (`talkShortcut`, Ctrl/Cmd+Shift+Space). The holder resizes the mask from the Vessels icon in the menu bar or panel (Small, Medium, Large, Stage), with Ctrl/Cmd + or −, or Ctrl+scroll; "Hide mask (keeps talking)" keeps the voice on. Every field is explained in the guide: https://stephglansberg.github.io/vessels/AGENTS.md
 
 ## 3. Confirm
 
