@@ -117,6 +117,7 @@ async function show(id) {
   $('art').src = './versions/' + meta.image_sha256 + '.png'
   $('art').alt = meta.mask?.name || ''
   $('source').href = meta.credits.source; $('source').textContent = meta.credits.artist
+  $('agentdoc').href = 'masks/' + id + '.md' // written for agents: facts and setup, see agents.mjs
   $('license').href = meta.credits.license; $('changes').textContent = meta.credits.changes || ''
   $('identity').textContent = 'Token #' + id + ' · ' + cfg.address
   const owner = await c.ownerOf(id).catch(() => null)

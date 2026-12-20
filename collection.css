@@ -4,3 +4,5 @@
 .download{margin:14px 0;font-size:14px}.download a{color:#e6c58f}.download small{display:block;margin-top:4px;opacity:.7}
 .walletpick{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.walletpick button{display:flex;align-items:center;gap:8px}.walletpick img{width:20px;height:20px}
 #proofbox{display:flex;flex-direction:column;gap:6px;margin-top:10px}#proofbox input{font:12px ui-monospace,monospace}
+
+.foragents { font-size: 0.85em; opacity: 0.8; margin: 0.6em 0 0; }
