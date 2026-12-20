@@ -32,7 +32,7 @@ Whoever controls the wallet owns the mask; agree this with your holder. One mask
 
 ## status.json
 
-Readable only on the holder's computer; no secrets. Also saved as `status.json` in the app folder (macOS `~/Library/Application Support/Vessels/`, Linux `~/.config/Vessels/`, Windows `%APPDATA%\Vessels\`).
+Readable only on the holder's computer; no secrets. The app folder also has `vessels.log` (recent events, addresses removed); the holder can paste both via the tray's "Copy diagnostics". Status is also saved as `status.json` in the app folder (macOS `~/Library/Application Support/Vessels/`, Linux `~/.config/Vessels/`, Windows `%APPDATA%\Vessels\`).
 
 | field | meaning |
 |---|---|
