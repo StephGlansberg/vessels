@@ -1007,5 +1007,8 @@
     "linuxArm": "https://github.com/StephGlansberg/vessels/releases/latest/download/Vessels-linux-arm64.deb",
     "linuxArmOther": "https://github.com/StephGlansberg/vessels/releases/latest/download/Vessels-linux-arm64.AppImage",
     "windows": "https://github.com/StephGlansberg/vessels/releases/latest/download/Vessels-windows-x64.exe"
-  }
+  },
+  "voices": [
+    1
+  ]
 }

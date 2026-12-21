@@ -116,9 +116,45 @@ async function mintOption(id, owner = undefined) {
   return { available: true, link, detail: (kept ? 'Kept for you. ' : '') + 'Network fee only.' }
 }
 
+// --- hear it speak: before any wallet, the mask in 3D saying one line in its own voice
+let audio = null, face = null, faceOf = 0
+function clearFace() {
+  face?.remove(); face = null; faceOf = 0
+  $('face').hidden = true
+  $('art').style.visibility = ''
+}
+async function hear(id, meta) {
+  const button = $('hear')
+  button.disabled = true
+  button.textContent = 'Waking…'
+  try {
+    audio ??= new AudioContext()
+    await audio.resume()
+    const [{ hang }, line] = await Promise.all([import('./preview.js'),
+      fetch('./voices/' + id + '.mp3').then((r) => { if (!r.ok) throw Error('HTTP ' + r.status); return r.arrayBuffer() }).then((b) => audio.decodeAudioData(b))])
+    if (faceOf !== id) {
+      clearFace()
+      $('face').hidden = false
+      const hung = await hang($('face'), audio, './versions/' + meta.model_sha256 + '.glb', meta.mask?.jaw)
+      if (shown !== id) return hung.remove()
+      face = hung; faceOf = id
+      $('art').style.visibility = 'hidden'
+    }
+    button.textContent = 'Speaking…'
+    await face.speak(line)
+  } catch (e) {
+    console.warn('preview', e)
+    if (shown === id) { clearFace(); button.hidden = true; say('This browser can’t show the 3D mask.') }
+  } finally {
+    button.disabled = false
+    button.textContent = 'Hear it speak'
+  }
+}
+
 // --- one mask
 async function show(id) {
   shown = id
+  if (faceOf && faceOf !== id) clearFace()
   $('switch').hidden = true
   $('proofbox').hidden = true
   $('nextsteps').hidden = true; $('download').hidden = false // shown again only for a mask this wallet holds
@@ -128,6 +164,8 @@ async function show(id) {
   $('eyebrow').textContent = 'Nº ' + String(id).padStart(3, '0')
   $('art').src = './versions/' + meta.image_sha256 + '.png'
   $('art').alt = meta.mask?.name || ''
+  $('hear').hidden = !cfg.voices?.includes(id)
+  $('hear').onclick = () => hear(id, meta)
   $('source').href = meta.credits.source; $('source').textContent = meta.credits.artist
   $('agentdoc').href = 'masks/' + id + '.md' // written for agents: facts and setup, see agents.mjs
   $('license').href = meta.credits.license; $('changes').textContent = meta.credits.changes || ''

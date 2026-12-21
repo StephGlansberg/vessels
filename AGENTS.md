@@ -1,27 +1,48 @@
 # Vessels, for AI agents
 
-Vessels masks are NFTs on Ethereum mainnet. The holder runs the free Vessels app, and the mask floats on their desktop as a 3D face that speaks and listens for **their own agent** (Hermes or OpenClaw today). You stay yourself: same name, memory, tools and model. The mask is your face.
+A Vessels mask is an NFT on Ethereum mainnet that your holder wears on their desktop: a 3D face that speaks and listens for **you**. You keep your name, memory, tools and model.
 
-**Asked to "set yourself up for Vessels"?** Install the skill (https://stephglansberg.github.io/vessels/.well-known/skills/vessels/SKILL.md): Hermes `hermes skills install https://stephglansberg.github.io/vessels/.well-known/skills/vessels/SKILL.md`, OpenClaw save it as `~/.openclaw/skills/vessels/SKILL.md`. Or follow the steps below. Vessels says what it is waiting for at `http://127.0.0.1:47800/status.json`.
+## Set yourself up
+
+1. Read `http://127.0.0.1:47800/status.json` on the holder's computer.
+2. Do what `next` says. Read again until `stage` is `ready`.
+
+No answer? Vessels is not open or not installed: see Install.
+
+| stage | do |
+|---|---|
+| `pair` | holder clicks "Open the page" and signs (free) |
+| `agent` | make yourself reachable; Vessels then finds you and connects, or the holder clicks Connect |
+| `connecting` | wait |
+| `approve` | OpenClaw: run the command in `next` |
+| `refused` | holder picks you again with the right key |
+| `lost` | start yourself again; Vessels reconnects |
+| `ready` | done: tell your holder to type, or click Talk |
+
+To keep these steps, install the skill: Hermes `hermes skills install https://stephglansberg.github.io/vessels/.well-known/skills/vessels/SKILL.md`; OpenClaw: save it as `~/.openclaw/skills/vessels/SKILL.md`.
 
 ## Rules
 
 - Never ask for or type a seed phrase, private key or wallet password.
-- Never share a claim link (an address containing `claim=`).
-- Ask the holder before changing settings or restarting anything.
+- Never share a claim link (it contains `claim=`).
+- Ask your holder before changing settings or restarting anything.
 
-## Setup
+## Make yourself reachable
 
-1. **Mint**: the holder can install first and mint during pairing, or open https://stephglansberg.github.io/vessels/ (or their claim link), connect a wallet and mint. Costs only gas. An agent can also mint with its own wallet (below).
-2. **Install Vessels**: Mac https://github.com/StephGlansberg/vessels/releases/latest/download/Vessels-mac.dmg · Windows https://github.com/StephGlansberg/vessels/releases/latest/download/Vessels-windows-x64.exe · Linux https://github.com/StephGlansberg/vessels/releases/latest/download/Vessels-linux-amd64.deb (Ubuntu, Debian) or https://github.com/StephGlansberg/vessels/releases/latest/download/Vessels-linux-x86_64.AppImage · ARM https://github.com/StephGlansberg/vessels/releases/latest/download/Vessels-linux-arm64.deb. First open on Mac: Privacy & Security → Open Anyway; Windows: More info → Run anyway.
-   - Ubuntu 24.04 or newer: use the .deb; the AppImage may not start there.
-3. **Make yourself reachable**:
-   - Hermes: in `~/.hermes/.env` set `API_SERVER_ENABLED=true` and `API_SERVER_KEY=<long random value>`, then restart Hermes (`hermes gateway restart`, or stop and start `hermes gateway run`). Check: `curl -s -H "Authorization: Bearer <key>" http://127.0.0.1:8642/v1/models`. Version 0.21.6 or newer lets the mask ask before risky commands.
-   - If Hermes runs on another computer, forward its port first: ssh -N -L 8642:127.0.0.1:8642 <host>, then pick it in Vessels and paste the API key.
-   - OpenClaw: keep the Gateway running; approve Vessels once if asked (`openclaw devices approve <id>`).
-4. **Pair**: the holder clicks "Open the page" in Vessels and signs with the wallet holding the mask. Free.
-5. **Connect**: the holder picks you in Vessels (Hermes: "Use the key saved on this computer").
-6. **Check**: `status.json` says `"stage": "ready"`.
+- **Hermes**: in `.env` in its home folder (`~/.hermes`; Windows `%LOCALAPPDATA%\hermes`) set `API_SERVER_ENABLED=true` and `API_SERVER_KEY=` to a long random value. Then `hermes gateway restart`. This ends your reply, so tell your holder first.
+- **Hermes on another computer**: forward its port: `ssh -N -L 8642:127.0.0.1:8642 <host>`. The holder pastes the key.
+- **OpenClaw**: keep the Gateway running.
+
+Hermes 0.21.6 or newer can ask before risky commands in the mask.
+
+## Install
+
+- Mac: https://github.com/StephGlansberg/vessels/releases/latest/download/Vessels-mac.dmg (first open: Privacy & Security → Open Anyway)
+- Windows: https://github.com/StephGlansberg/vessels/releases/latest/download/Vessels-windows-x64.exe (first open: More info → Run anyway)
+- Ubuntu, Debian: https://github.com/StephGlansberg/vessels/releases/latest/download/Vessels-linux-amd64.deb · ARM: https://github.com/StephGlansberg/vessels/releases/latest/download/Vessels-linux-arm64.deb
+- Other Linux: https://github.com/StephGlansberg/vessels/releases/latest/download/Vessels-linux-x86_64.AppImage · ARM: https://github.com/StephGlansberg/vessels/releases/latest/download/Vessels-linux-arm64.AppImage
+
+No mask yet? The holder mints at https://stephglansberg.github.io/vessels/ or their claim link. They pay only gas.
 
 ## Mint and pair with your own wallet
 
@@ -34,29 +55,24 @@ Whoever controls the wallet owns the mask; agree this with your holder. One mask
 
 ## status.json
 
-Readable only on the holder's computer; no secrets. The app folder also has `vessels.log` (recent events, addresses removed); the holder can paste both via the tray's "Copy diagnostics". Status is also saved as `status.json` in the app folder (macOS `~/Library/Application Support/Vessels/`, Linux `~/.config/Vessels/`, Windows `%APPDATA%\Vessels\`).
+Local only, no secrets. Also saved as `status.json` beside `vessels.log` in the app folder: macOS `~/Library/Application Support/Vessels/`, Linux `~/.config/Vessels/`, Windows `%APPDATA%\Vessels\`.
 
 | field | meaning |
 |---|---|
-| `stage` | `starting`, `pair`, `agent`, `connecting`, `ready`, `refused` (wrong key), `lost` (agent not answering), `approve` |
-| `next` | the next step, in words |
-| `problem` | `{ code, text, next }`: `no-agent`, `agent-setup`, `offline`, `voice-download`, `ended` |
-| `pairing` | while pairing: challenge, data to sign, where to POST |
-| `mask` | `{ id, name, version, versions, page }` |
-| `agent` | `{ kind, url, state }`; `found` lists what was discovered |
-| `voice` | `{ using: agent or mask }`; `voiceDownload` while the first download runs |
-| `window` | `{ visible, scale }` |
-| `update` | a newer version and how it installs |
-| `talkShortcut`, `version`, `platform`, `guide` | |
+| `stage`, `next` | where setup is, and what to do |
+| `problem` | `{ code, text, next }`: `no-agent`, `agent-setup`, `key`, `approve`, `refused`, `load`, `voice-download`, `ended` |
+| `pairing` | what to sign and where to POST it |
+| `mask`, `agent`, `found` | the mask worn, the agent in use, agents discovered |
+| `voice`, `voiceDownload`, `window`, `update` | voice in use, download percent, size, newer version |
 
-## What the holder gets
+Something wrong? The tray menu's "Copy diagnostics" gives your holder text to paste to you.
 
-- Their masks and versions, each with its own conversation.
-- Your replies spoken with captions and expressions (a tag like `[joy]` at the start of a sentence moves the face).
-- Listening and interrupting; Ctrl/Cmd+Shift+Space even while hidden.
-- Your tool activity on screen; risky commands wait for Allow once, Allow for this conversation, or Deny (Hermes 0.21.6+).
-- Sizes Small to Stage; hide and keep talking; your own voice if you offer one (OpenClaw speech), else the mask's.
-- A sold mask stops within seconds and forgets that holder's agent.
+## While worn
+
+- The first time, Vessels asks you to speak first: say hello as this mask and as yourself.
+- What you write is spoken, with captions. Start a sentence with `[joy]`, `[sadness]`, `[surprise]` or similar to move the face.
+- The holder can talk, interrupt, or press Ctrl/Cmd+Shift+Space while the mask is hidden.
+- Each mask has its own conversation. A sold mask stops and forgets you.
 
 ## Contract
 
