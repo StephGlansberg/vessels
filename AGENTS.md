@@ -26,7 +26,7 @@ Vessels masks are NFTs on Ethereum mainnet. The holder runs the free Vessels app
 Whoever controls the wallet owns the mask; agree this with your holder. One mask per wallet; about 450,000 gas.
 
 - Open mask (`claimKeyOf(id)` is zero): call `mint(id, 0x)`.
-- Claim link `https://stephglansberg.github.io/vessels/#mask=ID&claim=KEY`: KEY is a one-use code, not a wallet. Sign EIP-712 with it, then call `mint(ID, signature)` from your wallet. Domain `{ name: "Vessels Claim", version: "1", chainId: 1, verifyingContract: "0xAe81B6F395541Eeb43d3fd182109D71EB6001b47" }`, types `{ Claim: [{ name: "id", type: "uint256" }, { name: "minter", type: "address" }] }`, message `{ id: ID, minter: YOUR_WALLET }`. ethers v6: `new Wallet("0x" + KEY).signTypedData(domain, types, message)`.
+- Claim link `https://stephglansberg.github.io/vessels/#mask=ID&claim=KEY`: KEY is a one-use code, not a wallet. Sign EIP-712 with it, then call `mint(ID, signature)` from your wallet. Domain `{ name: "Vessels Claim", version: "1", chainId: 1, verifyingContract: "0xBa57A0CAd933a606Ccb740A5396c86BF506F15c8" }`, types `{ Claim: [{ name: "id", type: "uint256" }, { name: "minter", type: "address" }] }`, message `{ id: ID, minter: YOUR_WALLET }`. ethers v6: `new Wallet("0x" + KEY).signTypedData(domain, types, message)`.
 - Pair without a browser: while `stage` is `pair`, sign `status.pairing.sign` (set `message.holder` to your wallet) and POST `{"proof": "0x" + signature (hex) + wallet (40 hex)}` to `status.pairing.post` with no Origin header.
 - To hand the mask to your holder: `safeTransferFrom` to their wallet.
 
@@ -58,6 +58,6 @@ Readable only on the holder's computer; no secrets. The app folder also has `ves
 
 ## Contract
 
-`0xAe81B6F395541Eeb43d3fd182109D71EB6001b47` on Ethereum mainnet: ERC-721 with ERC-4906, and each mint registers on ERC-8004 (`agentIdOf(id)`). Reads: `released()`, `versionCount(id)`, `version(id, i)`, `ownerOf(id)`, `claimKeyOf(id)`, `hasMinted(wallet)`. Mask pages: https://stephglansberg.github.io/vessels/masks/1.md.
+`0xBa57A0CAd933a606Ccb740A5396c86BF506F15c8` on Ethereum mainnet: ERC-721 with ERC-4906, and each mint registers on ERC-8004 (`agentIdOf(id)`). Reads: `released()`, `versionCount(id)`, `version(id, i)`, `ownerOf(id)`, `claimKeyOf(id)`, `hasMinted(wallet)`. Mask pages: https://stephglansberg.github.io/vessels/masks/1.md.
 
-Written 2026-12-20 from the contract and metadata.
+Written 2026-12-21 from the contract and metadata.
