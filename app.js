@@ -204,7 +204,7 @@ async function signPair() {
   if (giveBack) return location.assign(giveBack + '#proof=' + handed)
   $('proof').value = handed
   $('proofbox').hidden = false
-  say('Paste into Vessels under Trouble?.')
+  say('Paste it into Vessels, under “Trouble?”.')
 }
 $('copy').onclick = () => run(async () => { await navigator.clipboard.writeText($('proof').value); say('Copied.') })
 
