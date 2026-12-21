@@ -14,8 +14,10 @@ Vessels masks are NFTs on Ethereum mainnet. The holder runs the free Vessels app
 
 1. **Mint**: the holder can install first and mint during pairing, or open https://stephglansberg.github.io/vessels/ (or their claim link), connect a wallet and mint. Costs only gas. An agent can also mint with its own wallet (below).
 2. **Install Vessels**: Mac https://github.com/StephGlansberg/vessels/releases/latest/download/Vessels-mac.dmg · Windows https://github.com/StephGlansberg/vessels/releases/latest/download/Vessels-windows-x64.exe · Linux https://github.com/StephGlansberg/vessels/releases/latest/download/Vessels-linux-amd64.deb (Ubuntu, Debian) or https://github.com/StephGlansberg/vessels/releases/latest/download/Vessels-linux-x86_64.AppImage · ARM https://github.com/StephGlansberg/vessels/releases/latest/download/Vessels-linux-arm64.deb. First open on Mac: Privacy & Security → Open Anyway; Windows: More info → Run anyway.
+   - Ubuntu 24.04 or newer: use the .deb; the AppImage may not start there.
 3. **Make yourself reachable**:
    - Hermes: in `~/.hermes/.env` set `API_SERVER_ENABLED=true` and `API_SERVER_KEY=<long random value>`, then restart Hermes (`hermes gateway restart`, or stop and start `hermes gateway run`). Check: `curl -s -H "Authorization: Bearer <key>" http://127.0.0.1:8642/v1/models`. Version 0.21.6 or newer lets the mask ask before risky commands.
+   - If Hermes runs on another computer, forward its port first: ssh -N -L 8642:127.0.0.1:8642 <host>, then pick it in Vessels and paste the API key.
    - OpenClaw: keep the Gateway running; approve Vessels once if asked (`openclaw devices approve <id>`).
 4. **Pair**: the holder clicks "Open the page" in Vessels and signs with the wallet holding the mask. Free.
 5. **Connect**: the holder picks you in Vessels (Hermes: "Use the key saved on this computer").

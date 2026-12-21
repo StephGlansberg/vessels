@@ -21,6 +21,8 @@ Rules: never ask for seed phrases, keys or wallet passwords; never share a claim
 
 `http://127.0.0.1:47800/status.json` (or `status.json` in the Vessels app folder). Missing: Vessels is not installed or not open; send the holder to https://stephglansberg.github.io/vessels/.
 
+Ubuntu 24.04 or newer: use the .deb; the AppImage may not start there.
+
 Do what `next` says, then read again:
 
 | stage | do |
@@ -36,6 +38,7 @@ Do what `next` says, then read again:
 ## 2. Make yourself reachable
 
 - Hermes: `~/.hermes/.env` needs `API_SERVER_ENABLED=true` and `API_SERVER_KEY=<long random value>`; then `hermes gateway restart` (this ends your reply, so tell the holder first).
+- If Hermes runs on another computer, forward its port first: ssh -N -L 8642:127.0.0.1:8642 <host>, then pick it in Vessels and paste the API key.
 - OpenClaw: the Gateway is running.
 
 ## 3. Confirm

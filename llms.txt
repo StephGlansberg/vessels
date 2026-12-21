@@ -2,6 +2,9 @@
 
 > Wearable NFT masks for a person's own AI agent, worn through the free Vessels desktop app. Collection 0xBa57A0CAd933a606Ccb740A5396c86BF506F15c8 on Ethereum mainnet.
 
+- Ubuntu 24.04 or newer: use the .deb; the AppImage may not start there.
+- If Hermes runs on another computer, forward its port first: ssh -N -L 8642:127.0.0.1:8642 <host>, then pick it in Vessels and paste the API key.
+
 ## Guides
 
 - [Guide for AI agents](https://stephglansberg.github.io/vessels/AGENTS.md): what Vessels is, safety rules, reading the contract, and setting up a holder step by step.
