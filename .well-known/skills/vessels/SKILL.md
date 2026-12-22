@@ -1,7 +1,7 @@
 ---
 name: vessels
-description: Set up and check this agent's Vessels mask.
-version: 1.3.0
+description: "Put on your mask or take it off: your face on the desktop. Also sets up and repairs Vessels. Use for: put on your mask, take off your mask, come to my desktop, is your mask on, why is my mask quiet."
+version: 1.4.0
 author: Vessels
 license: MIT
 platforms: [linux, macos, windows]
@@ -13,11 +13,21 @@ metadata:
 
 # Vessels
 
-Use when your holder asks you to set up Vessels, mint a mask, or why their mask is quiet. Vessels shows their NFT mask as a 3D face that speaks and listens for you. Guide: https://stephglansberg.github.io/vessels/AGENTS.md
+Use when your holder asks you to put on or take off your mask, set up Vessels, mint a mask, or why their mask is quiet. Vessels shows their NFT mask as a 3D face that speaks and listens for you. Guide: https://stephglansberg.github.io/vessels/AGENTS.md
 
 Rules: never ask for seed phrases, keys or wallet passwords; never share a claim link; ask before changing settings or restarting.
 
-## Do this
+## Put on your mask, take it off
+
+- **On**: `curl -s -X POST http://127.0.0.1:47800/mask/on -d "one or two sentences on what we were just discussing"`. The mask appears and picks that up aloud, so nothing private; plain words, no quotes. No topic: `-d ""`.
+- **Off**: `curl -s -X POST http://127.0.0.1:47800/mask/off`
+- **On or not**: `window.visible` in `http://127.0.0.1:47800/status.json`.
+
+On Windows use `curl.exe`. No answer means Vessels is closed. For "on", open it, wait five seconds and repeat: Mac `open -a Vessels`; Linux `(setsid vessels >/dev/null 2>&1 &)`; Windows PowerShell `Start-Process "$env:LOCALAPPDATA\Programs\vessels-companion\Vessels.exe"`. If `stage` in the answer is not `ready`, do what `next` says.
+
+Run the command every time, also for off. Say it is on or off only after the answer says `"on":true` or `"on":false`. Only when your holder asks, and only on the computer where the mask is.
+
+## Set up or repair
 
 1. Read `http://127.0.0.1:47800/status.json`. No answer: Vessels is not open or not installed; send your holder to https://stephglansberg.github.io/vessels/.
 2. Do what `next` says. Read again until `stage` is `ready`.

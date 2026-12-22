@@ -21,6 +21,16 @@ No answer? Vessels is not open or not installed: see Install.
 
 To keep these steps, install the skill: Hermes `hermes skills install https://stephglansberg.github.io/vessels/.well-known/skills/vessels/SKILL.md`; OpenClaw: save it as `~/.openclaw/skills/vessels/SKILL.md`.
 
+## Put on your mask, take it off
+
+- **On**: `curl -s -X POST http://127.0.0.1:47800/mask/on -d "one or two sentences on what we were just discussing"`. The mask appears and picks that up aloud, so nothing private; plain words, no quotes. No topic: `-d ""`.
+- **Off**: `curl -s -X POST http://127.0.0.1:47800/mask/off`
+- **On or not**: `window.visible` in `http://127.0.0.1:47800/status.json`.
+
+On Windows use `curl.exe`. No answer means Vessels is closed. For "on", open it, wait five seconds and repeat: Mac `open -a Vessels`; Linux `(setsid vessels >/dev/null 2>&1 &)`; Windows PowerShell `Start-Process "$env:LOCALAPPDATA\Programs\vessels-companion\Vessels.exe"`. If `stage` in the answer is not `ready`, do what `next` says.
+
+Run the command every time, also for off. Say it is on or off only after the answer says `"on":true` or `"on":false`. Only when your holder asks, and only on the computer where the mask is.
+
 ## Rules
 
 - Never ask for or type a seed phrase, private key or wallet password.
@@ -78,4 +88,4 @@ Something wrong? The tray menu's "Copy diagnostics" gives your holder text to pa
 
 `0xBa57A0CAd933a606Ccb740A5396c86BF506F15c8` on Ethereum mainnet: ERC-721 with ERC-4906, and each mint registers on ERC-8004 (`agentIdOf(id)`). Reads: `released()`, `versionCount(id)`, `version(id, i)`, `ownerOf(id)`, `claimKeyOf(id)`, `hasMinted(wallet)`. Mask pages: https://stephglansberg.github.io/vessels/masks/1.md.
 
-Written 2026-12-21 from the contract and metadata.
+Written 2026-12-22 from the contract and metadata.

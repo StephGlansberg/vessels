@@ -2,7 +2,7 @@
   "skills": [
     {
       "name": "vessels",
-      "description": "Set up and check this agent's Vessels mask.",
+      "description": "Put on your mask or take it off: your face on the desktop.",
       "files": [
         "SKILL.md"
       ]
