@@ -21,7 +21,9 @@ if (endpoint) {
   document.querySelector('#cta').textContent = document.querySelector('#join-title').textContent = 'Join the waitlist'
   document.querySelector('#follow').hidden = true
   form.hidden = false
-} else if (profile && new URL(profile).hostname === 'x.com') {
+}
+
+if (profile && new URL(profile).hostname === 'x.com') {
   const link = document.querySelector('#x-link')
   link.href = profile
   document.querySelector('#screen-name').textContent = '@' + new URL(profile).pathname.split('/')[1]
