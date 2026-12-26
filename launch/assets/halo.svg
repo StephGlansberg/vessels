@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-320 -320 640 640" fill="none" stroke="#f4c14c">
+ <defs>
+  <path id="ray" d="M0-260V-294M5.9-259.9l.45-19M11.8-259.7l1-24M17.8-259.3l1.3-19M23.7-259l2.8-30M29.5-258.3l2.2-19M35.4-257.6l3.2-24M41.2-256.7l3-19M47-255.7l6.1-33M52.8-254.6l4-19M58.5-253.4l5.4-23M64.2-252l4.7-18M69.9-250.4l8.1-29M75.5-248.8l5.6-18M81.2-247l7.4-22.8M86.7-245l6.3-18M92.2-243l12-32M97.7-241l7.3-18M103.2-238.6l9.6-22M108.5-236.3l8-17M113.8-233.8l13-27M119-231.2l8.7-17M124.2-228.4l11.4-21"/>
+  <g id="quarter"><use href="#ray"/><use href="#ray" transform="rotate(30)"/><use href="#ray" transform="rotate(60)"/></g>
+  <path id="glint" d="M0-26C2-5 4-3 17 0 4 3 2 5 0 26-2 5-4 3-17 0-4-3-2-5 0-26Z" stroke="none" fill="#f4c14c"/>
+ </defs>
+ <circle r="236" fill="#dd6239" stroke="none"/>
+ <g opacity=".84"><circle r="247"/><circle r="254" stroke-width=".7"/></g>
+ <g opacity=".72" stroke-width="1.6"><use href="#quarter"/><use href="#quarter" transform="rotate(90)"/><use href="#quarter" transform="rotate(180)"/><use href="#quarter" transform="rotate(270)"/></g>
+ <use href="#glint" transform="translate(-245 -188) scale(.87)"/>
+ <use href="#glint" transform="translate(-263 -165) scale(.36)"/>
+ <use href="#glint" transform="translate(226 -211) scale(.52)"/>
+ <use href="#glint" transform="translate(-219 222) scale(.42)"/>
+ <use href="#glint" transform="translate(252 187) scale(1.02)"/>
+ <use href="#glint" transform="translate(274 161) scale(.45)"/>
+</svg>
