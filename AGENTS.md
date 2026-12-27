@@ -2,6 +2,17 @@
 
 A Vessels mask is an NFT on Ethereum mainnet that your holder wears on their desktop: a 3D face that speaks and listens for **you**. You keep your name, memory, tools and model.
 
+Works with Hermes, OpenClaw, Claude Code and Grok.
+
+- Choose how much character your mask shows, from Off to Full.
+- Turn on Agent alerts to hear results and requests from Claude Code and Grok.
+- Answer Claude Code with Allow once or Deny on Mac and Linux.
+- Drop in pictures, PDFs, audio or video.
+- Choose a project folder to use its instructions and return to its conversation.
+- Your mask reports when background work finishes.
+- Access starts at Just does it. Choose Asks first for more control or Everything to skip permission checks.
+- Turn on Use my computer to let Claude Code or Grok see the screen and use your apps.
+
 ## Set yourself up
 
 1. Read `http://127.0.0.1:47800/status.json` on the holder's computer.
