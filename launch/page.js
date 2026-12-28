@@ -73,6 +73,10 @@ for (const link of document.querySelectorAll('[data-open]')) {
       video.play().catch(() => {}) // native controls remain available
     }
   })
+}
+
+// The hero and the character section share one waitlist dialog.
+for (const dialog of [document.querySelector('#waitlist'), film]) {
   dialog.querySelector('.close').addEventListener('click', () => dialog.close())
   dialog.addEventListener('click', event => {
     if (event.target !== dialog) return
