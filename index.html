@@ -3,6 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <script>
+      // Pairing, mask and claim links use fragments. Local rehearsals serve this file at /.
+      if ((location.pathname === '/vessels/' || location.pathname === '/vessels/index.html') && !location.hash) {
+        document.documentElement.hidden = true
+        location.replace('./launch/')
+      }
+    </script>
     <title>Vessels</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./style.css" />
