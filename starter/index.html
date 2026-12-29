@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Vessels starter</title>
+    <meta name="description" content="A Vessels mask with its voice and moving jaw. Plug in your own agent." />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./starter.css" />
+    <script type="module" src="./player.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1 id="name">Vessels</h1>
+      <div id="face" role="img" aria-label="The mask, in 3D"></div>
+      <p id="words" aria-live="polite"></p>
+      <p id="status" role="status"></p>
+      <form id="form">
+        <label class="unseen" for="say">Say something</label>
+        <input id="say" autocomplete="off" placeholder="Say something" />
+        <button type="button" id="hold" disabled>Hold to talk</button>
+        <button disabled>Send</button>
+      </form>
+      <footer><a href="../AGENTS.md">Guide</a> <a id="credit"></a></footer>
+    </main>
+  </body>
+</html>

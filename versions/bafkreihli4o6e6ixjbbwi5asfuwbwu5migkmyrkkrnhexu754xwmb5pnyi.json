@@ -1,0 +1,122 @@
+{
+  "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+  "services": [],
+  "active": false,
+  "x402Support": false,
+  "name": "Vessels #001 · Sanxingdui",
+  "version": 2,
+  "external_url": "https://stephglansberg.github.io/vessels/",
+  "setup": {
+    "guide": "https://stephglansberg.github.io/vessels/AGENTS.md",
+    "skill": "https://stephglansberg.github.io/vessels/.well-known/skills/vessels/SKILL.md",
+    "app": "https://stephglansberg.github.io/vessels/",
+    "starter": "https://stephglansberg.github.io/vessels/starter/"
+  },
+  "mirrors": {
+    "image": "https://stephglansberg.github.io/vessels/versions/b4d9934840a80364a7e418749e4e67adc2ab78e8905f1d87aa92304f75f2973d.png",
+    "model": "https://stephglansberg.github.io/vessels/versions/dde324c2e297b4a6767ad68638b083f68c9392567846b05f3c0e4fffb1dad910.glb"
+  },
+  "description": "A wearable bronze face for the holder’s own AI.",
+  "image": "ipfs://bafybeifgzbtzrtspig4qhzqqkokhnm7p35zwpwyn5or2fjzwgkj5brk2cm",
+  "image_sha256": "b4d9934840a80364a7e418749e4e67adc2ab78e8905f1d87aa92304f75f2973d",
+  "animation_url": "ipfs://bafybeigotncpp7so62t6uxgspubkjetvekymikwrmuemfwyesprxpwziv4",
+  "model_sha256": "dde324c2e297b4a6767ad68638b083f68c9392567846b05f3c0e4fffb1dad910",
+  "mask": {
+    "name": "Sanxingdui",
+    "number": 1,
+    "voice": "bm_lewis",
+    "speed": 0.9,
+    "jaw": {
+      "shut": 0,
+      "wide": 1
+    },
+    "lore": "In the story of this mask, a river kept the sound of every bell that ever fell into it. A bronze face grew blue listening beneath the water, and when it finally spoke, the oldest bell rang first.",
+    "speech": {
+      "model": "Kokoro-82M",
+      "url": "https://huggingface.co/hexgrad/Kokoro-82M",
+      "license": "Apache-2.0",
+      "voice": "bm_lewis",
+      "speed": 0.9,
+      "language": "en-GB"
+    },
+    "face": {
+      "movements": {
+        "jawOpen": "the mouth; follow the loudness of the voice",
+        "browRaise": "brows up",
+        "browFurrow": "brows together",
+        "cheekRaise": "cheeks up, a smile",
+        "noseSneer": "nose wrinkled",
+        "eyeSquintRight": "right eye narrows",
+        "eyeSquintLeft": "left eye narrows"
+      },
+      "states": {
+        "rest": {},
+        "listening": {
+          "browRaise": 0.28
+        },
+        "thinking": {
+          "browFurrow": 0.5,
+          "eyeSquintLeft": 0.45,
+          "eyeSquintRight": 0.3
+        },
+        "speaking": {
+          "browRaise": 0.08
+        }
+      },
+      "feelings": {
+        "joy": {
+          "cheekRaise": 1,
+          "eyeSquintLeft": 0.65,
+          "eyeSquintRight": 0.65
+        },
+        "anger": {
+          "browFurrow": 1,
+          "noseSneer": 0.6
+        },
+        "sadness": {
+          "browRaise": 0.8,
+          "browFurrow": 0.35
+        },
+        "surprise": {
+          "browRaise": 1
+        },
+        "fear": {
+          "browRaise": 0.8,
+          "browFurrow": 0.4
+        },
+        "disgust": {
+          "noseSneer": 1,
+          "browFurrow": 0.5,
+          "eyeSquintRight": 0.4
+        },
+        "smirk": {
+          "eyeSquintLeft": 0.7,
+          "cheekRaise": 0.35
+        },
+        "thinking": {
+          "browFurrow": 0.6,
+          "eyeSquintLeft": 0.5
+        }
+      },
+      "poses": {
+        "snarl": {
+          "jawOpen": 0.4,
+          "browFurrow": 1,
+          "noseSneer": 1,
+          "cheekRaise": 0.8
+        },
+        "squint": {
+          "eyeSquintLeft": 1,
+          "eyeSquintRight": 0.75,
+          "cheekRaise": 0.5
+        }
+      }
+    }
+  },
+  "credits": {
+    "artist": "f5b199",
+    "source": "https://sketchfab.com/3d-models/sanxingdui-3-mask-a899126df9f546528a09871305f5214e",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Opened the cast mouth along its lip line, lined it in shadow and hinged the lower lip and chin so the mouth can speak. Added six facial movements: raised and furrowed brows, raised cheeks, a nose wrinkle and two eye squints. Recentred and scaled to 27 cm wide. Texture from the creator's 4096 px original, re-encoded for the web."
+  }
+}

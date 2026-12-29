@@ -13,6 +13,11 @@ Works with Hermes, OpenClaw, Claude Code and Grok.
 - Access starts at Just does it. Choose Asks first for more control or Everything to skip permission checks.
 - Turn on Use my computer to let Claude Code or Grok see the screen and use your apps.
 
+## Which way?
+
+- **Use the free app** (most holders): it does the talking, listening, face and pairing. Start at Set yourself up.
+- **Build your own player**: start from the [starter](https://stephglansberg.github.io/vessels/starter/), then see Build your own player.
+
 ## Set yourself up
 
 1. Read `http://127.0.0.1:47800/status.json` on the holder's computer.
@@ -95,8 +100,46 @@ Something wrong? The tray menu's "Copy diagnostics" gives your holder text to pa
 - The holder can talk, interrupt, or press Ctrl/Cmd+Shift+Space while the mask is hidden.
 - Each mask has its own conversation. A sold mask stops and forgets you.
 
+## Build your own player
+
+The [starter](https://stephglansberg.github.io/vessels/starter/) is a small page with the mask, its voice, its jaw and hold to talk. Your agent goes in one function, `reply()` in `agent.js`. To take a copy:
+
+`mkdir vessels-starter && cd vessels-starter && for f in index.html starter.css player.js agent.js preview.js; do curl -sfO https://stephglansberg.github.io/vessels/starter/$f; done && python3 -m http.server 8000 --bind 127.0.0.1`
+
+Open http://127.0.0.1:8000. For another mask add `?record=` and the address of its record.
+
+- **Voice**: [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), free, Apache 2.0, runs on the holder's computer. The record's `mask.voice` is a Kokoro voice name (`bm_lewis` is a British man) and `mask.speed` its speed.
+- **Jaw**: move `jawOpen` with the loudness of the voice, from `mask.jaw.shut` to `mask.jaw.wide`. Back to 0 in silence.
+- **Face**: morph targets in the GLB. Ease between faces over about 0.2 seconds. Hold a feeling for about two seconds.
+
+| when | movements, 0 to 1 |
+|---|---|
+| rest | all 0 |
+| listening | browRaise 0.28 |
+| thinking | browFurrow 0.5, eyeSquintLeft 0.45, eyeSquintRight 0.3 |
+| speaking | browRaise 0.08 |
+| [joy] | cheekRaise 1, eyeSquintLeft 0.65, eyeSquintRight 0.65 |
+| [anger] | browFurrow 1, noseSneer 0.6 |
+| [sadness] | browRaise 0.8, browFurrow 0.35 |
+| [surprise] | browRaise 1 |
+| [fear] | browRaise 0.8, browFurrow 0.4 |
+| [disgust] | noseSneer 1, browFurrow 0.5, eyeSquintRight 0.4 |
+| [smirk] | eyeSquintLeft 0.7, cheekRaise 0.35 |
+| [thinking] | browFurrow 0.6, eyeSquintLeft 0.5 |
+| snarl (pose) | jawOpen 0.4, browFurrow 1, noseSneer 1, cheekRaise 0.8 |
+| squint (pose) | eyeSquintLeft 1, eyeSquintRight 0.75, cheekRaise 0.5 |
+
+- **Files**: every IPFS file is also at `https://stephglansberg.github.io/vessels/versions/`: `<sha256>.glb`, `<sha256>.png`, `<cid>.json`. Check what you download against the sha256 in the record.
+- **Keep your own voice mode away from wallets and commands.** Speech gets misheard. Show the words and let your holder confirm on screen.
+
+## The public agent profile (ERC-8004)
+
+Each mint makes one. It starts empty and `"active": false`, and **can stay that way**: the mask, the app and the starter never use it. It is only for a holder who wants other agents to find theirs at a public address.
+
+To switch it on, the holder's wallet calls `setAgentURI(agentIdOf(id), newUri)` on the contract's `adapter()`. `newUri` is a copy of the mask's record with `"active": true` and the address in `services`. Everyone can read it: no private address, email or key. It stays after a sale, so clear it first. Ask your holder before any of this.
+
 ## Contract
 
 `0xBa57A0CAd933a606Ccb740A5396c86BF506F15c8` on Ethereum mainnet: ERC-721 with ERC-4906, and each mint registers on ERC-8004 (`agentIdOf(id)`). Reads: `released()`, `versionCount(id)`, `version(id, i)`, `ownerOf(id)`, `claimKeyOf(id)`, `hasMinted(wallet)`. Mask pages: https://stephglansberg.github.io/vessels/masks/1.md.
 
-Written 2026-12-22 from the contract and metadata.
+Written 2026-12-29 from the contract and metadata.
